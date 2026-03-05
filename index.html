@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tests Finales · MFP</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=DM+Mono:wght@400;500&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f2ec;
+    --surface: #ffffff;
+    --surface2: #faf8f4;
+    --border: #e2ddd5;
+    --text: #1c1814;
+    --muted: #7a7068;
+    --tab0: #2c6e49;
+    --tab1: #1a4f7a;
+    --tab2: #7b3f00;
+    --correct: #2c6e49;
+    --wrong: #c0392b;
+    --correct-bg: #eaf6ee;
+    --wrong-bg: #fdecea;
+    --retry-color: #9b5900;
+    --retry-bg: #fff8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 24px 32px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05);
+  }
+  .header-top {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .header-top h1 {
+    font-family: 'Lora', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    color: var(--muted);
+  }
+  .tabs { display: flex; gap: 0; }
+  .tab-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    padding: 11px 20px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    color: var(--muted);
+    transition: color .2s, border-color .2s;
+    position: relative;
+    top: 1px;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active[data-tab="0"] { color: var(--tab0); border-bottom-color: var(--tab0); }
+  .tab-btn.active[data-tab="1"] { color: var(--tab1); border-bottom-color: var(--tab1); }
+  .tab-btn.active[data-tab="2"] { color: var(--tab2); border-bottom-color: var(--tab2); }
+
+  /* PANELS */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .quiz-wrap { max-width: 720px; margin: 36px auto; padding: 0 20px; }
+
+  /* SELECTOR */
+  .selector {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 44px 40px;
+    text-align: center;
+    box-shadow: 0 1px 8px rgba(0,0,0,.04);
+  }
+  .selector-title {
+    font-family: 'Lora', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .selector-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+  .size-btns {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .size-btn {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    padding: 18px 22px;
+    cursor: pointer;
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+    min-width: 88px;
+  }
+  .size-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.09); }
+  .size-btn.selected { background: var(--surface); }
+  .size-btn.selected.c0 { border-color: var(--tab0); }
+  .size-btn.selected.c1 { border-color: var(--tab1); }
+  .size-btn.selected.c2 { border-color: var(--tab2); }
+  .size-num { font-family: 'Lora', serif; font-size: 2.3rem; font-weight: 700; line-height: 1; }
+  .c0 .size-num { color: var(--tab0); }
+  .c1 .size-num { color: var(--tab1); }
+  .c2 .size-num { color: var(--tab2); }
+  .size-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-top: 4px; font-family: 'DM Mono', monospace; }
+
+  .start-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 12px 30px;
+    border: none;
+    cursor: pointer;
+    color: #fff;
+    transition: opacity .2s, transform .15s;
+  }
+  .start-btn:disabled { opacity: .35; cursor: default; }
+  .start-btn:not(:disabled):hover { opacity: .88; transform: translateY(-1px); }
+  .c0 .start-btn { background: var(--tab0); }
+  .c1 .start-btn { background: var(--tab1); }
+  .c2 .start-btn { background: var(--tab2); }
+
+  /* QUIZ AREA */
+  .quiz-area { display: none; }
+  .quiz-area.active { display: block; }
+  .quiz-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 8px rgba(0,0,0,.04);
+  }
+  .quiz-card-head {
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .quiz-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+  .quiz-progress-text { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); }
+  .progress-bar { height: 3px; background: var(--border); }
+  .progress-fill { height: 100%; transition: width .4s ease; }
+  .c0 .progress-fill { background: var(--tab0); }
+  .c1 .progress-fill { background: var(--tab1); }
+  .c2 .progress-fill { background: var(--tab2); }
+  .quiz-body { padding: 32px 34px 28px; }
+  .quiz-q { font-family: 'Lora', serif; font-size: 1.12rem; line-height: 1.55; margin-bottom: 26px; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 9px; margin-bottom: 22px; }
+  .quiz-opt {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    padding: 12px 16px;
+    font-size: 13px;
+    font-family: 'Nunito', sans-serif;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    line-height: 1.5;
+    transition: background .15s, border-color .15s;
+  }
+  .quiz-opt:hover:not(:disabled) { background: #fff; border-color: #bbb; }
+  .quiz-opt:disabled { cursor: default; }
+  .quiz-opt.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); font-weight: 700; }
+  .quiz-opt.wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); }
+  .quiz-feedback {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #555;
+    background: var(--surface2);
+    border-left: 3px solid var(--border);
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .c0 .quiz-feedback { border-left-color: var(--tab0); }
+  .c1 .quiz-feedback { border-left-color: var(--tab1); }
+  .c2 .quiz-feedback { border-left-color: var(--tab2); }
+  .quiz-feedback strong { color: var(--text); }
+  .quiz-next {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 24px;
+    border: none;
+    cursor: pointer;
+    color: #fff;
+    transition: opacity .2s;
+  }
+  .quiz-next:disabled { opacity: .3; cursor: default; }
+  .c0 .quiz-next { background: var(--tab0); }
+  .c1 .quiz-next { background: var(--tab1); }
+  .c2 .quiz-next { background: var(--tab2); }
+
+  /* RESULT */
+  .quiz-result { display: none; text-align: center; padding: 44px 36px; }
+  .quiz-result.show { display: block; }
+  .result-score { font-family: 'Lora', serif; font-size: 3.8rem; font-weight: 700; line-height: 1; }
+  .c0 .result-score { color: var(--tab0); }
+  .c1 .result-score { color: var(--tab1); }
+  .c2 .result-score { color: var(--tab2); }
+  .result-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin: 8px 0 16px; }
+  .result-stats { display: flex; justify-content: center; gap: 36px; margin-bottom: 16px; }
+  .stat { text-align: center; }
+  .stat-val { font-family: 'Lora', serif; font-size: 1.5rem; font-weight: 700; }
+  .stat-ok { color: var(--correct); }
+  .stat-bad { color: var(--wrong); }
+  .stat-lbl { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .divider { width: 40px; height: 1px; background: var(--border); margin: 16px auto; }
+  .result-msg { font-size: 13px; color: var(--muted); line-height: 1.7; max-width: 400px; margin: 0 auto 24px; }
+
+  /* retry banner */
+  .retry-banner {
+    background: var(--retry-bg);
+    border: 1.5px solid #e8b870;
+    padding: 14px 20px;
+    margin: 0 auto 24px;
+    max-width: 400px;
+    font-size: 13px;
+    color: var(--retry-color);
+    line-height: 1.5;
+  }
+  .retry-banner strong { color: #7b3f00; }
+
+  .result-btns { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .result-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    padding: 10px 18px;
+    background: none;
+    border: 1.5px solid;
+    cursor: pointer;
+    transition: background .18s, color .18s;
+  }
+  .c0 .result-btn { border-color: var(--tab0); color: var(--tab0); }
+  .c0 .result-btn:hover { background: var(--tab0); color: #fff; }
+  .c1 .result-btn { border-color: var(--tab1); color: var(--tab1); }
+  .c1 .result-btn:hover { background: var(--tab1); color: #fff; }
+  .c2 .result-btn { border-color: var(--tab2); color: var(--tab2); }
+  .c2 .result-btn:hover { background: var(--tab2); color: #fff; }
+  .result-btn.retry-btn {
+    border-color: #e8b870 !important;
+    color: var(--retry-color) !important;
+  }
+  .result-btn.retry-btn:hover { background: #e8b870 !important; color: #fff !important; }
+  .result-btn.retry-btn:disabled { opacity: .3; cursor: default; }
+
+  @media (max-width: 600px) {
+    header { padding: 16px 14px 0; }
+    .tab-btn { padding: 9px 11px; font-size: 8.5px; letter-spacing: 1px; }
+    .quiz-wrap { padding: 0 12px; margin-top: 24px; }
+    .selector { padding: 28px 18px; }
+    .quiz-body { padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>Tests Finales</h1>
+    <span class="badge">MFP · UCAM</span>
+  </div>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="0" onclick="switchTab(0)">Procesos de Enseñanza</button>
+    <button class="tab-btn" data-tab="1" onclick="switchTab(1)">Formación Disciplinar</button>
+    <button class="tab-btn" data-tab="2" onclick="switchTab(2)">Didáctica de Idiomas</button>
+  </nav>
+</header>
+
+<!-- TAB 0 -->
+<div class="tab-panel active c0" id="panel-0">
+  <div class="quiz-wrap">
+    <div class="selector" id="sel-0">
+      <div class="selector-title">Procesos de Enseñanza · Test Final</div>
+      <div class="selector-sub">Banco de <strong id="bsize-0"></strong> preguntas · Selecciona cuántas quieres responder</div>
+      <div class="size-btns c0" id="sbts-0"></div>
+      <button class="start-btn" id="start-0" disabled onclick="startQuiz(0)">Comenzar →</button>
+    </div>
+    <div class="quiz-area" id="qa-0">
+      <div class="quiz-card">
+        <div class="quiz-card-head">
+          <span class="quiz-label" id="qlbl-0"></span>
+          <span class="quiz-progress-text" id="qprog-0"></span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="qfill-0" style="width:0%"></div></div>
+        <div class="quiz-body">
+          <div class="quiz-q" id="qq-0"></div>
+          <div class="quiz-opts" id="qopts-0"></div>
+          <div class="quiz-feedback" id="qfb-0"></div>
+          <button class="quiz-next" id="qnxt-0" disabled onclick="nextQ(0)">Siguiente →</button>
+        </div>
+        <div class="quiz-result" id="qres-0">
+          <div class="result-score" id="qsc-0"></div>
+          <div class="result-label">Puntuación</div>
+          <div class="result-stats">
+            <div class="stat"><div class="stat-val stat-ok" id="qok-0">—</div><div class="stat-lbl">Correctas</div></div>
+            <div class="stat"><div class="stat-val stat-bad" id="qbad-0">—</div><div class="stat-lbl">Errores</div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="retry-banner" id="retry-banner-0" style="display:none">
+            Has fallado <strong id="retry-count-0">0</strong> pregunta(s). ¿Quieres repasar solo las que has fallado?
+          </div>
+          <div class="result-msg" id="qmsg-0"></div>
+          <div class="result-btns">
+            <button class="result-btn retry-btn" id="retry-btn-0" onclick="retryWrong(0)" style="display:none">Repetir falladas</button>
+            <button class="result-btn" onclick="restartQuiz(0)">Repetir mismo</button>
+            <button class="result-btn" onclick="newQuiz(0)">Nuevo test</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 1 -->
+<div class="tab-panel c1" id="panel-1">
+  <div class="quiz-wrap">
+    <div class="selector" id="sel-1">
+      <div class="selector-title">Formación Disciplinar en Idiomas · Test Final</div>
+      <div class="selector-sub">Banco de <strong id="bsize-1"></strong> preguntas · Selecciona cuántas quieres responder</div>
+      <div class="size-btns c1" id="sbts-1"></div>
+      <button class="start-btn" id="start-1" disabled onclick="startQuiz(1)">Comenzar →</button>
+    </div>
+    <div class="quiz-area" id="qa-1">
+      <div class="quiz-card">
+        <div class="quiz-card-head">
+          <span class="quiz-label" id="qlbl-1"></span>
+          <span class="quiz-progress-text" id="qprog-1"></span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="qfill-1" style="width:0%"></div></div>
+        <div class="quiz-body">
+          <div class="quiz-q" id="qq-1"></div>
+          <div class="quiz-opts" id="qopts-1"></div>
+          <div class="quiz-feedback" id="qfb-1"></div>
+          <button class="quiz-next" id="qnxt-1" disabled onclick="nextQ(1)">Siguiente →</button>
+        </div>
+        <div class="quiz-result" id="qres-1">
+          <div class="result-score" id="qsc-1"></div>
+          <div class="result-label">Puntuación</div>
+          <div class="result-stats">
+            <div class="stat"><div class="stat-val stat-ok" id="qok-1">—</div><div class="stat-lbl">Correctas</div></div>
+            <div class="stat"><div class="stat-val stat-bad" id="qbad-1">—</div><div class="stat-lbl">Errores</div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="retry-banner" id="retry-banner-1" style="display:none">
+            Has fallado <strong id="retry-count-1">0</strong> pregunta(s). ¿Quieres repasar solo las que has fallado?
+          </div>
+          <div class="result-msg" id="qmsg-1"></div>
+          <div class="result-btns">
+            <button class="result-btn retry-btn" id="retry-btn-1" onclick="retryWrong(1)" style="display:none">Repetir falladas</button>
+            <button class="result-btn" onclick="restartQuiz(1)">Repetir mismo</button>
+            <button class="result-btn" onclick="newQuiz(1)">Nuevo test</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2 -->
+<div class="tab-panel c2" id="panel-2">
+  <div class="quiz-wrap">
+    <div class="selector" id="sel-2">
+      <div class="selector-title">Didáctica de Idiomas · Test Final</div>
+      <div class="selector-sub">Banco de <strong id="bsize-2"></strong> preguntas · Selecciona cuántas quieres responder</div>
+      <div class="size-btns c2" id="sbts-2"></div>
+      <button class="start-btn" id="start-2" disabled onclick="startQuiz(2)">Comenzar →</button>
+    </div>
+    <div class="quiz-area" id="qa-2">
+      <div class="quiz-card">
+        <div class="quiz-card-head">
+          <span class="quiz-label" id="qlbl-2"></span>
+          <span class="quiz-progress-text" id="qprog-2"></span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="qfill-2" style="width:0%"></div></div>
+        <div class="quiz-body">
+          <div class="quiz-q" id="qq-2"></div>
+          <div class="quiz-opts" id="qopts-2"></div>
+          <div class="quiz-feedback" id="qfb-2"></div>
+          <button class="quiz-next" id="qnxt-2" disabled onclick="nextQ(2)">Siguiente →</button>
+        </div>
+        <div class="quiz-result" id="qres-2">
+          <div class="result-score" id="qsc-2"></div>
+          <div class="result-label">Puntuación</div>
+          <div class="result-stats">
+            <div class="stat"><div class="stat-val stat-ok" id="qok-2">—</div><div class="stat-lbl">Correctas</div></div>
+            <div class="stat"><div class="stat-val stat-bad" id="qbad-2">—</div><div class="stat-lbl">Errores</div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="retry-banner" id="retry-banner-2" style="display:none">
+            Has fallado <strong id="retry-count-2">0</strong> pregunta(s). ¿Quieres repasar solo las que has fallado?
+          </div>
+          <div class="result-msg" id="qmsg-2"></div>
+          <div class="result-btns">
+            <button class="result-btn retry-btn" id="retry-btn-2" onclick="retryWrong(2)" style="display:none">Repetir falladas</button>
+            <button class="result-btn" onclick="restartQuiz(2)">Repetir mismo</button>
+            <button class="result-btn" onclick="newQuiz(2)">Nuevo test</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════
+   BANCO 0 · PROCESOS DE ENSEÑANZA
+═══════════════════════════════════ */
+const BANCO_0 = [
+{q:'La diferencia entre adquisición y aprendizaje reside en...',opts:['Dónde se interioriza el sistema lingüístico.','Cómo se interioriza el sistema lingüístico.','Ambas son correctas.'],ans:2,exp:'La distinción depende de varias variables simultáneas: el dónde (contexto L1 o L2) y el cómo (proceso inconsciente vs. consciente). Ambas variables son complementarias e igualmente relevantes.'},
+{q:'Según Krashen (1982), ¿cuál es la principal diferencia entre adquisición y aprendizaje?',opts:['La adquisición es formal; el aprendizaje es espontáneo.','La adquisición es un proceso inconsciente similar al de la L1; el aprendizaje es consciente y produce conocimiento declarativo.','No existe ninguna diferencia: son sinónimos.'],ans:1,exp:'Para Krashen, la adquisición es inconsciente (como cuando un niño aprende su L1) y el aprendizaje es consciente, dando lugar a conocimiento declarativo. Esta distinción es la base de su Hipótesis del Monitor.'},
+{q:'¿Qué es el conocimiento declarativo (DEC)?',opts:['Conocimiento automático que usamos sin pensar.','Conocimiento consciente y verbalizable que podemos controlar y razonar sobre él.','Conocimiento que solo se adquiere antes de la pubertad.'],ans:1,exp:'El conocimiento declarativo es aquel que podemos verbalizar y del que somos conscientes. Se almacena en la memoria de trabajo, es controlable, modificable y su acceso requiere cierto tiempo.'},
+{q:'¿Cuál es la principal característica del conocimiento procedimental (PRO)?',opts:['Es consciente y requiere mucho tiempo para activarse.','Es automático e inconsciente; se activa rápidamente ante estímulos específicos.','Solo puede adquirirse en contextos formales de instrucción.'],ans:1,exp:'El conocimiento procedimental es automático e inconsciente. No requiere esfuerzo cognitivo deliberado y su acceso es rápido. Corresponde al dominio fluido de la lengua.'},
+{q:'¿En qué consiste la "non-interface position" de Krashen?',opts:['DEC puede transformarse en PRO con suficiente práctica.','DEC y PRO son sistemas independientes que no interactúan entre sí.','El aprendizaje explícito es la base del conocimiento implícito.'],ans:1,exp:'Según Krashen, el conocimiento aprendido (explícito/declarativo) y el adquirido (implícito/procedimental) no interactúan. El primero solo sirve de "monitor" para corregir; no puede convertirse en adquisición real.'},
+{q:'¿Qué defiende la "strong-interface position"?',opts:['DEC y PRO son totalmente independientes.','El conocimiento declarativo es la base y el trampolín hacia el conocimiento procedimental.','DEC puede convertirse en PRO solo bajo circunstancias muy específicas.'],ans:1,exp:'La postura fuerte del interfaz sostiene que el aprendizaje explícito contribuye a la consciencia lingüística y esta puede mejorar y transformarse en conocimiento procedimental.'},
+{q:'¿Qué implica la "weak-interface position"?',opts:['DEC nunca puede convertirse en PRO.','Existe algún tipo de interacción: DEC puede transformarse en PRO después de mucha repetición y práctica.','DEC es siempre el trampolín directo hacia PRO.'],ans:1,exp:'La postura débil del interfaz acepta que existe interacción entre DEC y PRO, pero de forma indirecta. Con suficiente práctica y automatización, el conocimiento explícito puede llegar a interiorizarse como conocimiento implícito.'},
+{q:'La "hipótesis del interfaz" sostiene...',opts:['Que la repetición de estructuras obstaculiza el aprendizaje.','Que existe algún tipo de relación entre la adquisición de vocabulario y las estructuras gramaticales.','Que una apropiada secuenciación de DEC y PRO posibilita la adquisición de destrezas.'],ans:2,exp:'La hipótesis del interfaz aborda la relación entre DEC y PRO y sostiene que una apropiada secuenciación de ambos tipos de conocimiento posibilita la adquisición de destrezas.'},
+{q:'La diferencia entre los constructos conocimiento explícito y conocimiento declarativo...',opts:['Es de naturaleza conceptual.','Reside en la tradición investigadora.','Reside en el tipo de conocimiento.'],ans:1,exp:'La diferencia entre conocimiento explícito y declarativo reside en la tradición investigadora de la que provienen, no en su naturaleza conceptual ni en el tipo de conocimiento.'},
+{q:'Señala cuál de las siguientes afirmaciones es VERDADERA sobre DEC y PRO:',opts:['PRO es el tipo de conocimiento que se almacena en la memoria a corto plazo.','DEC es el tipo de conocimiento que es variable al cambio.','PRO es el tipo de conocimiento que se almacena en la memoria de trabajo.'],ans:1,exp:'DEC (conocimiento declarativo) es variable al cambio: puede modificarse, ampliarse y actualizarse conscientemente. PRO (procedimental) es automático y difícil de modificar una vez interiorizado.'},
+{q:'Señala cuál de las siguientes NO es una característica del aprendizaje explícito:',opts:['Hace uso del metalenguaje.','Analiza la lengua.','Favorece el uso holístico de la lengua.'],ans:2,exp:'Favorecer el uso holístico de la lengua es una característica del aprendizaje implícito. El aprendizaje explícito se caracteriza por el uso de metalenguaje, el análisis de la lengua y la atención a la forma.'},
+{q:'¿Qué tipo de conocimiento fomenta la actividad: "Lee el segundo párrafo y explica qué quiere decir el autor con la palabra encrucijada"?',opts:['DEC.','PRO.','DEC y PRO.'],ans:2,exp:'Esta actividad combina comprensión lectora (PRO) con análisis de vocabulario y explicación consciente del significado (DEC). Por tanto fomenta tanto DEC como PRO.'},
+{q:'¿Qué tipo de conocimiento fomenta la actividad: "Completa los huecos del párrafo con el tiempo verbal correspondiente"?',opts:['PRO.','DEC y PRO.','DEC.'],ans:2,exp:'Esta actividad es una focused skill activity que centra la atención en una forma gramatical concreta de manera controlada. Fomenta exclusivamente el conocimiento declarativo (DEC).'},
+{q:'¿Qué tipo de conocimiento fomenta la actividad: "Escríbele una carta a un amigo contándole cómo has pasado el verano"?',opts:['DEC.','DEC y PRO.','PRO.'],ans:2,exp:'Escribir una carta con un propósito comunicativo real es una unfocused skill activity centrada en el mensaje. Fomenta el conocimiento procedimental (PRO).'},
+{q:'Una actividad en la que los alumnos negocian significado para completar una tarea comunicativa favorece principalmente:',opts:['DEC.','Aprendizaje intencionado de reglas.','PRO.'],ans:2,exp:'Las actividades de negociación de significado son unfocused skill activities (MFI). Los alumnos se centran en el mensaje, no en la forma, lo que fomenta el conocimiento procedimental (PRO).'},
+{q:'Los estudiantes realizan un role-play para resolver una queja en un hotel. Esta actividad fomenta principalmente:',opts:['Conocimiento declarativo y uso de metalenguaje.','Conocimiento procedimental y uso funcional de la lengua.','Aprendizaje explícito centrado en la forma.'],ans:1,exp:'Un role-play comunicativo es una unfocused skill activity (MFI). Los alumnos se centran en el objetivo comunicativo, lo que fomenta el conocimiento procedimental (PRO) y el uso funcional de la lengua.'},
+{q:'Según Criado (2017), una actividad que incluye uso de L1, análisis de la lengua y repetición mecánica se caracteriza por:',opts:['Alta carga de aprendizaje implícito.','Aprendizaje incidental.','Alta carga de aprendizaje explícito.'],ans:2,exp:'Según Criado (2017), los criterios que caracterizan el aprendizaje explícito incluyen el uso de metalenguaje, el análisis de la lengua, la repetición mecánica y el uso de la L1. Una actividad con varios de estos criterios tiene alta carga de FFI (Form-Focused Instruction).'},
+{q:'Lee las palabras en voz alta y señala cuál presenta el fonema /z/. ¿Qué tipo de conocimiento fomenta?',opts:['DEC y PRO.','PRO.','DEC.'],ans:2,exp:'Esta actividad centra la atención en la pronunciación de una forma fonética concreta de manera consciente. Fomenta el conocimiento declarativo (DEC).'},
+{q:'¿Qué son las "focused tasks" según Ellis (2003)?',opts:['Actividades de repetición mecánica de formas gramaticales fuera de contexto.','Tareas que ofrecen oportunidades para comunicarse usando un aspecto lingüístico concreto, manteniendo los criterios de tarea.','Actividades en las que el alumno elige libremente qué recursos lingüísticos usar.'],ans:1,exp:'Las focused tasks dirigen la atención a una forma lingüística concreta pero mantienen los criterios de tarea: foco en el significado, vacío de información, uso de recursos propios y objetivo comunicativo real.'},
+{q:'¿Qué son las "unfocused skill activities" según Criado (2013)?',opts:['Actividades en las que el alumno analiza formas lingüísticas concretas.','Actividades en las que el alumno se centra en el mensaje, fomentando el conocimiento procedimental.','Actividades de repetición mecánica para afianzar estructuras gramaticales.'],ans:1,exp:'Las unfocused skill activities son actividades de comprensión y expresión en las que la atención del alumno se dirige al mensaje, no a la forma. Fomentan el conocimiento procedimental (PRO).'},
+{q:'Según la hipótesis del filtro afectivo de Krashen (1985):',opts:['Las diferencias individuales no afectan al proceso de adquisición de la L2.','El conocimiento aprendido no puede convertirse en adquirido.','Las diferencias individuales influyen en el ritmo de adquisición de la L2.'],ans:2,exp:'La hipótesis del filtro afectivo sostiene que las diferencias individuales (emociones, motivación, ansiedad, autoconfianza) influyen en el ritmo de adquisición de la L2, actuando como un "filtro" que puede bloquear o facilitar el input.'},
+{q:'¿Quién introdujo por primera vez el término "competencia comunicativa"?',opts:['Chomsky (1965).','Hymes (1972).','Canale y Swain (1980).'],ans:1,exp:'Hymes (1972) amplió el concepto de competencia de Chomsky para incluir el conocimiento sociolingüístico: saber qué decir, cuándo, con quién y cómo en función del contexto.'},
+{q:'Según Hymes (1972), la competencia comunicativa se diferencia de la competencia chomskiana porque incluye:',opts:['La corrección fonológica y sintáctica.','El uso adecuado de la lengua en contextos sociales.','El conocimiento gramatical exclusivamente.'],ans:1,exp:'Hymes amplió el concepto chomskiano para incluir el uso apropiado de la lengua según el contexto social: saber cuándo hablar, cuándo no, con quién, dónde y en qué forma.'},
+{q:'¿Cuál es la principal diferencia entre competencia y actuación según Chomsky?',opts:['La competencia es el uso real; la actuación es el conocimiento interno.','La competencia es el conocimiento lingüístico interiorizado; la actuación es el uso concreto en situaciones reales.','Ambos términos son sinónimos en el modelo de Chomsky.'],ans:1,exp:'Para Chomsky, la competencia es el conocimiento abstracto e interiorizado del hablante ideal, mientras que la actuación es el uso real condicionado por factores externos.'},
+{q:'¿Qué componente añadió Canale en 1983 respecto al modelo original de Canale y Swain (1980)?',opts:['La competencia pragmática.','La competencia discursiva.','La competencia accional.'],ans:1,exp:'Canale (1983) añadió la competencia discursiva (cohesión y coherencia textual, géneros textuales) como componente independiente.'},
+{q:'La competencia comunicativa está formada por:',opts:['Las competencias lingüísticas, léxica, ilocutiva y textual.','Las competencias de comprensión escrita, comprensión oral, expresión escrita y expresión oral.','Las competencias lingüística, sociolingüística, pragmática y discursiva.'],ans:2,exp:'Según el modelo de Canale y Swain (1980) revisado por Canale (1983), la competencia comunicativa se compone de competencia lingüística, sociolingüística, discursiva y estratégica.'},
+{q:'Ser competente en una lengua implica…',opts:['Tener un conocimiento interno de esta.','Saber hacer uso de esta en situaciones reales.','A y B son correctas.'],ans:2,exp:'Ser competente implica tanto tener un conocimiento interno (competencia chomskiana) como saber usar la lengua en situaciones reales (competencia comunicativa de Hymes). Ambas dimensiones son complementarias.'},
+{q:'La habilidad para utilizar e interpretar las reglas y formas de la lengua extranjera correctamente se conoce como:',opts:['Competencia lingüística.','Competencia discursiva.','Competencia estratégica.'],ans:0,exp:'La competencia lingüística es la que abarca el conocimiento y uso correcto del código lingüístico: reglas gramaticales, vocabulario, fonología y ortografía.'},
+{q:'¿Cuál de los siguientes NO es un componente del modelo de Canale y Swain (1980)?',opts:['Competencia gramatical.','Competencia accional.','Competencia estratégica.'],ans:1,exp:'El modelo original de Canale y Swain (1980) tenía tres componentes: gramatical, sociolingüístico y estratégico. La competencia accional fue introducida por Celce-Murcia, Dörnyei y Thurrell (1995).'},
+{q:'La comprensión oral es una destreza:',opts:['Pasiva.','Receptiva.','Productiva.'],ans:1,exp:'La comprensión oral es una destreza receptiva: el oyente recibe y procesa el mensaje. No es simplemente pasiva porque implica procesamiento cognitivo activo.'},
+{q:'La comprensión escrita es una destreza:',opts:['Receptiva.','Productiva.','Pasiva.'],ans:0,exp:'La comprensión escrita es una destreza receptiva: el lector recibe e interpreta el mensaje escrito. Implica procesos cognitivos activos de construcción de significado.'},
+{q:'La expresión escrita es una destreza:',opts:['Receptiva.','Productiva.','Pasiva.'],ans:1,exp:'La expresión escrita es una destreza productiva: el escritor genera y emite mensajes de forma activa mediante el texto escrito.'},
+{q:'La expresión oral es una destreza:',opts:['Pasiva.','Receptiva.','Productiva.'],ans:2,exp:'La expresión oral es una destreza productiva, ya que implica que el hablante genera y emite mensajes de manera activa.'},
+{q:'La comprensión escrita es:',opts:['Un proceso de decodificación de significado de un texto escrito.','Un proceso por el que se estandariza el significado del texto.','Un proceso interactivo de interpretación de significado de un texto escrito.'],ans:2,exp:'La comprensión escrita es un proceso interactivo porque el lector construye significado a partir del texto poniéndolo en contacto con sus conocimientos y experiencias previas.'},
+{q:'El proceso lector bottom-up implica que el lector se aproxima a la interpretación del texto...',opts:['De las unidades más grandes a las más pequeñas.','De las unidades más pequeñas a las más grandes.','De manera cíclica, pasando de las más grandes a las más pequeñas y viceversa.'],ans:1,exp:'La teoría bottom-up parte de las unidades mínimas (palabras, morfemas) y asciende hasta el significado global del texto: va de lo particular a lo general.'},
+{q:'La característica de permanencia del texto escrito hace referencia a...',opts:['La aclaración de posibles ambigüedades o errores de comprensión.','El tiempo que separa al emisor del receptor.','La duración del texto en el tiempo.'],ans:2,exp:'La permanencia hace referencia a que el texto escrito perdura en el tiempo, a diferencia del discurso oral que es efímero. El texto puede ser consultado y releído.'},
+{q:'La característica de explicitud del texto escrito hace referencia a...',opts:['La aclaración de posibles ambigüedades o errores de comprensión.','La duración del texto en el tiempo.','El tiempo que separa al emisor del receptor.'],ans:0,exp:'La explicitud es la necesidad de que el escritor exprese de forma clara y detallada toda la información necesaria, anticipándose a posibles errores de interpretación al no haber interacción inmediata con el receptor.'},
+{q:'Señala cuál de las siguientes afirmaciones es FALSA:',opts:['La lectura supone un proceso interactivo de interpretación textual.','La expresión oral necesariamente supone un proceso interactivo.','La comprensión oral suele nutrirse de elementos lingüísticos y paralingüísticos.'],ans:1,exp:'La expresión oral NO necesariamente supone un proceso interactivo: un monólogo, un discurso o una conferencia son expresión oral sin interacción. La comprensión oral y la lectura sí son procesos interactivos de construcción de significado.'},
+{q:'Si realizamos una lectura de un periódico para hacernos una idea global, se trata de:',opts:['Lectura focalizada (scanning).','Lectura extensiva.','Lectura globalizada (skimming).'],ans:2,exp:'El skimming o lectura globalizada consiste en explorar el texto para obtener una idea general del contenido, saltando de una parte a otra sin leer todo con detenimiento.'},
+{q:'Al escribir un texto, partimos de tres procesos:',opts:['Planificar, cohesionar y revisar.','Planificar, textualizar y revisar.','Contextualizar, planificar y revisar.'],ans:1,exp:'El proceso de escritura consta de tres fases: planificar (generar y organizar ideas), textualizar (referenciar y linealizar el texto) y revisar (evaluar, diagnosticar y operar los cambios necesarios).'},
+{q:'Si en la expresión escrita el escritor y lector son la misma persona, se trata de función:',opts:['Interlingüística.','Extralingüística.','Intralingüística.'],ans:2,exp:'La función intralingüística se produce cuando emisor y receptor son la misma persona (escribir para uno mismo: notas, diario). La interlingüística es cuando el destinatario es ajeno.'},
+{q:'En el proceso de comprensión oral bottom-up, se trata de un procesamiento...',opts:['Interactivo.','Analítico.','Sintético.'],ans:2,exp:'En el procesamiento bottom-up de la comprensión oral se parte de los elementos lingüísticos más elementales (nivel fonológico) hasta llegar a los más pragmáticos. Es un procesamiento sintético: de lo particular a lo general.'},
+{q:'En el proceso de comprensión oral top-down, se trata de un procesamiento...',opts:['Interactivo.','Analítico.','Sintético.'],ans:1,exp:'En el procesamiento top-down el oyente parte de elementos más generales del discurso para llegar a analizar las unidades lingüísticas menores. Es un procesamiento analítico: de lo general a lo particular.'},
+{q:'Cuando se combinan el proceso top-down y bottom-up en la comprensión oral, hablamos de...',opts:['Modelo interactivo.','Modelo sintético.','Modelo analítico.'],ans:0,exp:'El modelo interactivo combina ambas estrategias de procesamiento (top-down y bottom-up) de forma simultánea, que es lo que ocurre en la escucha real.'},
+{q:'Cuando escuchamos un mensaje, recurrimos a todos los recursos que tenemos almacenados en...',opts:['La memoria a corto plazo.','La memoria a largo plazo.','La memoria cognitiva.'],ans:2,exp:'Cuando escuchamos, recurrimos a todos los recursos que tenemos almacenados en la memoria cognitiva: conocimientos lingüísticos, enciclopédicos, discursivos y pragmáticos.'},
+{q:'¿Cuál de los siguientes elementos se usa para evaluar la expresión escrita?',opts:['Aceptabilidad.','Coherencia.','Letra.'],ans:1,exp:'La coherencia es uno de los elementos estándar de las rúbricas de evaluación de la expresión escrita, junto con corrección, cohesión, adecuación, presentación y variación estilística.'},
+{q:'Hay distintos elementos que suelen estar presentes en las rúbricas de evaluación de la expresión escrita:',opts:['Corrección, cohesión, adecuación, contexto, presentación y variación estilística.','Corrección, cohesión, comparación, coherencia, presentación y variación estilística.','Corrección, cohesión, adecuación, coherencia, presentación y variación estilística.'],ans:2,exp:'Los elementos estándar de las rúbricas de expresión escrita son: corrección, cohesión, adecuación, coherencia, presentación y variación o aspecto estilístico.'},
+{q:'Cuando vamos a elegir material auditivo, se deben presentar textos que se acerquen a la realidad, con ruidos, vacilaciones, interrupciones. Esto hace referencia a...',opts:['Notoriedad.','Inferencialidad.','Verosimilitud.'],ans:2,exp:'La verosimilitud es uno de los criterios de selección de material auditivo: el texto debe parecerse a la realidad, con las características propias del discurso oral espontáneo.'},
+{q:'Las inferencias que se basan en el conocimiento del estudiante en la lengua extranjera estudiada son:',opts:['Inferencias intralinguales.','Inferencias extralinguales.','Inferencias interlinguales.'],ans:0,exp:'Las inferencias intralinguales se basan en el conocimiento de la propia L2 estudiada. Las extralinguales provienen del conocimiento del mundo, y las interlinguales de la lengua materna (L1).'},
+{q:'La Noticing Hypothesis (Schmidt, 1990) dice que...',opts:['El alumno no interioriza la lengua si no la trabaja de forma explícita.','El alumno no interioriza la lengua si no la trabaja de forma implícita.','El alumno no interioriza la lengua si no la trabaja de forma incidental.'],ans:0,exp:'La Noticing Hypothesis afirma que para que el input se convierta en intake, el alumno debe prestar atención consciente a las formas lingüísticas. Sin noticing, la forma no se interioriza.'},
+{q:'Es importante enseñar gramática de manera explícita porque...',opts:['Favorece el noticing.','Evita la fosilización.','Ambas son correctas.'],ans:2,exp:'La instrucción gramatical explícita es importante porque favorece el noticing (Schmidt) y evita la fosilización de errores. Ambas razones son correctas y complementarias.'},
+{q:'En la evolución de la enseñanza de la gramática...',opts:['Esta se ha mantenido constante en su enfoque.','Esta ha pasado de un enfoque más explícito a uno más implícito.','Esta ha pasado de un enfoque más implícito a uno más explícito.'],ans:1,exp:'Históricamente la gramática se enseñaba de forma explícita (método gramática-traducción). Con el enfoque comunicativo y moderno, el foco se desplazó hacia un tratamiento más implícito e integrado en la comunicación.'},
+{q:'¿Cuál es el método que defiende que la gramática es el eje sobre el que se organiza todo el proceso de E-A?',opts:['Enfoque comunicativo.','Método audiolingual.','Método tradicional o de gramática y traducción.'],ans:2,exp:'El método tradicional o de gramática-traducción concibe la gramática como el eje central del proceso de E-A. Es el elemento clave para conseguir el aprendizaje consciente y racional que defiende el método.'},
+{q:'¿Qué método aboga por la importancia de la lengua oral, dejando de lado las explicaciones gramaticales y la traducción?',opts:['Método silencioso.','Método directo.','Sugestopedia.'],ans:1,exp:'El método directo elimina las explicaciones gramaticales. El estudio gramatical se limita a las conclusiones que los alumnos obtienen de forma inductiva a través del uso de la lengua.'},
+{q:'¿En qué método la gramática es relegada a un segundo plano ya que la lengua se concibe como una norma establecida por los hablantes?',opts:['Método situacional.','Sugestopedia.','Método audiolingual o audioral.'],ans:2,exp:'En el método audiolingual, la lengua se concibe como una norma establecida por los hablantes. La gramática queda en segundo plano; los hábitos lingüísticos se forman por repetición, no por el estudio de reglas.'},
+{q:'¿Qué método dedica poca atención a la gramática, ya que otorga mayor importancia a la comprensión y al léxico?',opts:['Método silencioso.','Método directo.','Método natural.'],ans:2,exp:'El método natural dedica poca atención a la gramática porque se centra principalmente en la comprensión y el léxico, siguiendo un paralelismo con la adquisición natural de la lengua materna.'},
+{q:'¿Qué método presenta las normas gramaticales a través de las órdenes que el profesor da a los estudiantes, de forma inductiva?',opts:['Método directo.','Método natural.','Método de Respuesta Física Total (TPR).'],ans:2,exp:'El método TPR presenta las normas gramaticales de forma inductiva a través de las órdenes del profesor. El alumno aprende ejecutando físicamente las instrucciones, sin explicaciones formales.'},
+{q:'¿En qué método la gramática es presentada de forma inductiva y son los aprendices quienes gestionan su aprendizaje?',opts:['Sugestopedia.','Método de Respuesta Física Total (TPR).','Método silencioso.'],ans:2,exp:'En el método silencioso, la gramática se presenta de forma inductiva y el docente tiene un rol de guía. Son los alumnos quienes gestionan su aprendizaje; el profesor permanece en silencio la mayor parte del tiempo.'},
+{q:'¿En qué método la presencia gramatical explícita es prácticamente nula, centrándose en la comunicación real del alumno?',opts:['Método situacional.','Sugestopedia.','Community Language Learning.'],ans:2,exp:'En el Community Language Learning (CLL), la presencia gramatical explícita es prácticamente nula. El aprendizaje se basa en la comunicación real del alumno, sin instrucción gramatical sistemática.'},
+{q:'¿Qué método limita la aparición de la gramática a escasas ocasiones y tiende a realizar las explicaciones en la lengua materna?',opts:['Método silencioso.','Método de Respuesta Física Total (TPR).','Sugestopedia.'],ans:2,exp:'La sugestopedia limita la gramática a escasas ocasiones y tiende a realizar las explicaciones gramaticales en la lengua materna de los estudiantes. Favorece la producción oral y el vocabulario.'},
+{q:'¿Qué método defiende la enseñanza del conocimiento gramatical tanto de forma implícita como explícita?',opts:['Método natural.','Sugestopedia.','Enfoque por tareas.'],ans:2,exp:'El enfoque por tareas defiende la enseñanza de la gramática de forma implícita (integrada en las tareas) y también explícita (cuando la atención a la forma es necesaria para completar la tarea).'},
+{q:'ILH son las siglas de:',opts:['Inter-language hypothesis.','Involvement Load Hypothesis.','Input language history.'],ans:1,exp:'ILH son las siglas de Involvement Load Hypothesis (Hipótesis de la Carga de Implicación), propuesta por Laufer y Hulstijn (2001), que establece que el aprendizaje de vocabulario es más efectivo cuanto mayor es la implicación cognitiva de la tarea.'},
+{q:'La hipótesis de la carga de implicación (ILH) es de:',opts:['Swain y Lauter.','Laufer y Hulstijn.','Krashen y Dec.'],ans:1,exp:'La Involvement Load Hypothesis fue propuesta por Laufer y Hulstijn (2001). Establece tres componentes: necesidad, búsqueda y evaluación.'},
+{q:'La Technique Feature Analysis (TFA) es de:',opts:['Frederic y Lautero.','Krashen y Ellis.','Nation y Webb.'],ans:2,exp:'La Technique Feature Analysis (TFA) fue desarrollada por Nation y Webb (2011) como ampliación del modelo de Laufer y Hulstijn, con cinco componentes: motivación, notoriedad, recuperación, generación y retención.'},
+{q:'La hipótesis del input plantea que:',opts:['La cantidad de vocabulario a la que se expone un alumno no es pertinente si no está motivado.','Cuanto mayor sea la cantidad de vocabulario a la que se expone al alumno, mayor éxito de aprendizaje habrá.','El éxito en el aprendizaje de vocabulario estará determinado por la comprensión del mismo.'],ans:2,exp:'La hipótesis del input de Krashen (1982) establece que el alumno puede deducir el significado al encontrarse con el término en un contexto comprensible (i+1), y el éxito depende de esa comprensión contextual.'},
+{q:'La hipótesis del output es de:',opts:['Krashen.','Ellis.','Swain.'],ans:2,exp:'La hipótesis del output fue propuesta por Merrill Swain (1985). Plantea que además del input, el aprendiz debe producir (oral o escrito) para interiorizar vocabulario nuevo y notar sus lagunas lingüísticas.'},
+{q:'La hipótesis del input es de:',opts:['Swain.','Ellis.','Krashen.'],ans:2,exp:'La hipótesis del input fue propuesta por Stephen Krashen (1982). Establece un paralelismo con el aprendizaje de la L1 y sostiene que el alumno puede deducir el significado de un término en contexto comprensible.'},
+{q:'El aprendizaje intencionado de vocabulario...',opts:['Es un aprendizaje circunstancial.','No se puede dar en contextos de adquisición.','Consiste en el aprendizaje consciente mediante la instrucción explícita.'],ans:2,exp:'El aprendizaje intencionado se produce de forma consciente cuando el alumno dedica atención específica a aprender nuevas palabras. Corresponde al aprendizaje explícito y al conocimiento declarativo (DEC).'},
+{q:'Uno de los cinco componentes de la TFA: "Evalúa si la actividad se centra en unos términos clave y manifiesta el aprendizaje de palabras nuevas". ¿De qué componente se trata?',opts:['Recuperación.','Notoriedad.','Retención.'],ans:1,exp:'La notoriedad (saliencia) es el componente de la TFA que evalúa si la actividad pone de relieve la forma y el significado del término, haciendo que el alumno se fije en él conscientemente.'},
+{q:'Uno de los cinco componentes de la TFA: "Perseguir crear en los estudiantes la necesidad de utilizar los términos que se quieren aprender". ¿De qué componente se trata?',opts:['Recuperación.','Notoriedad.','Retención.'],ans:0,exp:'La recuperación (retrieval) es el componente de la TFA que busca crear la necesidad de que el alumno recupere y utilice los términos. Puede ser receptiva o productiva.'},
+{q:'Uno de los cinco componentes de la TFA: "Puede ser tanto receptiva como productiva, cuando el aprendiz tiene que usar el término en un contexto nuevo". ¿De qué componente se trata?',opts:['Notoriedad.','Recuperación.','Generación.'],ans:2,exp:'La generación es el componente de la TFA que implica usar el término en contextos nuevos, tanto de forma receptiva (encontrarlo en contexto desconocido) como productiva (usarlo en nuevos contextos).'},
+{q:'¿Cuál de las siguientes NO es una diferencia individual?',opts:['Ansiedad.','Esfuerzo.','Motivación.'],ans:1,exp:'El esfuerzo no es una diferencia individual en el sentido técnico del concepto (Dörnyei, 2005). Las diferencias individuales son características personales como la motivación, la ansiedad, la aptitud, la edad, etc.'},
+{q:'¿Cuál de las siguientes es una diferencia individual cognitiva?',opts:['Ansiedad.','Extroversión.','Aptitud.'],ans:2,exp:'La aptitud pertenece a la dimensión cognitiva de las diferencias individuales. La ansiedad es afectiva y la extroversión es de personalidad.'},
+{q:'¿A qué dimensión de las diferencias individuales pertenece la motivación?',opts:['Biológica.','De personalidad.','Afectiva.'],ans:2,exp:'La motivación pertenece a la dimensión afectiva de las diferencias individuales, junto con la ansiedad, la autoconfianza y la disposición a comunicar.'},
+{q:'La aptitud hace referencia a:',opts:['El comportamiento del alumno.','La motivación del alumno.','Las capacidades del alumno.'],ans:2,exp:'La aptitud hace referencia al conjunto de habilidades y capacidades cognitivas naturales del alumno que le permiten aprender una lengua extranjera con mayor o menor facilidad.'},
+{q:'Según Krashen, Long y Scarcella (1979), ¿qué grupo alcanza el mayor nivel final en la LE?',opts:['Los adultos, porque avanzan más rápido al inicio.','Los niños de 8 a 12 años.','Los niños pequeños (3-8 años), a pesar de avanzar más despacio inicialmente.'],ans:2,exp:'Aunque el adulto avanza más rápido al principio y los niños de 8-12 años avanzan más que los de 3-8, son los niños más pequeños quienes consiguen llegar a un mayor nivel final en la LE.'},
+{q:'La hipótesis del período crítico sostiene que:',opts:['Entre los 2 y los 12 años se puede aprender una lengua extranjera de forma natural y sin esfuerzo.','Se puede aprender vocabulario y fonética pero no gramática entre los 2 y los 12 años.','Entre los 2 y los 12 años no se puede aprender nada en una lengua extranjera.'],ans:0,exp:'La hipótesis del período crítico establece que entre los 2 y los 12 años existe una ventana temporal en la que el cerebro posee mayor plasticidad y la LE puede interiorizarse sin esfuerzo y de forma natural.'},
+{q:'¿Cuál de las siguientes NO es un tipo de inteligencia según la teoría de las IIMM?',opts:['Musical.','Lingüística.','Intermediaria.'],ans:2,exp:'La inteligencia intermediaria no existe en la teoría de Gardner (1993). Los 8 tipos son: lingüístico-verbal, lógico-matemática, espacial-visual, musical, cinético-corporal, interpersonal, intrapersonal y naturalista.'},
+{q:'La teoría de las inteligencias múltiples (Gardner, 1993):',opts:['Hace una jerarquización de los alumnos en función de sus capacidades.','Se apoya en la teoría del output.','Puede ayudar al docente a adaptar la metodología a las necesidades de sus alumnos.'],ans:2,exp:'La teoría de Gardner plantea que existen al menos 8 tipos de inteligencia diferentes y que cada alumno tiene un perfil único de fortalezas. Esto permite a los docentes diseñar actividades variadas adaptadas a las distintas formas de aprender.'},
+{q:'Las tareas de mímica, teatro y simulaciones son propias de la inteligencia:',opts:['Musical.','Interpersonal.','Cinético-corporal.'],ans:2,exp:'La inteligencia cinético-corporal incluye la capacidad para usar el cuerpo en la expresión de ideas y sentimientos. Las tareas de mímica, teatro, simulaciones y ejercicio físico son características de esta inteligencia.'},
+{q:'Las tareas de canciones y ejercicios de pronunciación son propias de la inteligencia:',opts:['Cinético-corporal.','Lingüístico-verbal.','Musical.'],ans:2,exp:'La inteligencia musical incluye la sensibilidad al ritmo, tono y timbre. Las canciones y ejercicios de pronunciación son las tareas características en el aula de LE para este tipo de inteligencia.'},
+{q:'Las estrategias de aprendizaje personales e individuales se encuentran dentro de:',opts:['Las estrategias primarias.','Las estrategias metacognitivas.','Las estrategias secundarias.'],ans:2,exp:'Las estrategias personales e individuales son estrategias secundarias: operan como aspectos facilitadores del funcionamiento de las estrategias primarias (cognitivas y metacognitivas).'},
+{q:'¿Cuál de las siguientes NO es un tipo de motivación?',opts:['Intrínseca.','Recíproca.','Integradora.'],ans:1,exp:'La motivación recíproca no existe como tipo de motivación reconocido en la literatura educativa. Los tipos establecidos son: intrínseca, extrínseca, instrumental, integradora, asimiladora y académica.'},
+{q:'¿Cuál es la diferencia entre orientación instrumental e integradora?',opts:['La instrumental busca integrarse en la comunidad de la LE; la integradora busca un fin práctico.','La instrumental busca un fin práctico en la propia cultura; la integradora busca aproximarse a la cultura de la LE.','La instrumental es intrínseca; la integradora es extrínseca.'],ans:1,exp:'La orientación instrumental se produce cuando el alumno aprende la LE para un fin concreto en su propia cultura. La integradora ocurre cuando desea aproximarse o sumergirse en la cultura y comunidad de la LE.'},
+{q:'Oxford (1993) define las estrategias de aprendizaje como:',opts:['Procedimientos inconscientes que el alumno activa automáticamente al procesar la LE.','Acciones, comportamientos o técnicas específicas que los estudiantes utilizan, a menudo intencionadamente, para mejorar sus progresos en aprender y usar la LE.','Métodos de enseñanza diseñados por el docente.'],ans:1,exp:'Oxford (1993): "Acciones, comportamientos o técnicas específicas que los estudiantes utilizan, a menudo intencionadamente, para mejorar sus progresos en aprender, asimilar y usar la segunda lengua."'},
+{q:'La petición de ayuda al interlocutor es:',opts:['Una estrategia de lectura.','Una estrategia de comunicación escrita.','Una estrategia de comunicación oral.'],ans:2,exp:'La petición de ayuda al interlocutor es una estrategia de comunicación oral clasificada por Brown (2000). Forma parte de la competencia estratégica del hablante y se activa cuando encuentra dificultades para expresarse.'},
+{q:'Según la hipótesis del filtro afectivo de Krashen (1985):',opts:['Las diferencias individuales no afectan al proceso de adquisición de la L2.','El conocimiento aprendido no puede convertirse en adquirido.','Las diferencias individuales influyen en el ritmo de adquisición de la L2.'],ans:2,exp:'La hipótesis del filtro afectivo sostiene que factores emocionales y actitudinales (motivación, ansiedad, autoconfianza) actúan como un filtro que puede bloquear o facilitar el proceso de adquisición de la L2.'},
+{q:'Un alumno estudia una lista de reglas gramaticales para un examen. ¿Qué tipo de conocimiento está desarrollando?',opts:['PRO, porque practica la lengua.','DEC, porque es conocimiento consciente y verbalizable sobre reglas.','DEC y PRO, porque combina estudio y práctica.'],ans:1,exp:'Estudiar listas de reglas gramaticales conscientemente desarrolla exclusivamente el conocimiento declarativo (DEC): es explícito, verbalizable y requiere atención deliberada.'},
+{q:'Un hablante nativo produce oraciones correctas sin pensar en las reglas. ¿Qué tipo de conocimiento usa?',opts:['DEC, porque conoce las reglas.','PRO, porque el conocimiento es automático e inconsciente.','DEC y PRO, porque combina reglas y uso.'],ans:1,exp:'El hablante nativo utiliza conocimiento procedimental (PRO): automático, inconsciente y sin necesidad de acceder deliberadamente a las reglas gramaticales.'},
+{q:'Un alumno puede explicar cuándo usar indefinido vs. imperfecto pero comete errores al hablar. ¿Qué le falta?',opts:['Le falta DEC: no conoce la regla.','Le falta PRO: sabe la regla pero no la aplica automáticamente.','Le faltan ambos tipos de conocimiento.'],ans:1,exp:'Esta situación clásica describe un alumno con DEC (sabe la regla) pero sin PRO suficiente (no puede aplicarla automáticamente en la producción oral espontánea).'},
+{q:'¿Qué tipo de conocimiento fomenta: "Observa estas oraciones y deduce la regla del uso de los artículos"?',opts:['PRO, porque el alumno practica inductivamente.','DEC y PRO.','DEC, porque el resultado es una regla consciente y verbalizable.'],ans:2,exp:'Aunque la actividad es inductiva, el resultado es la formulación consciente de una regla gramatical: conocimiento declarativo (DEC). El alumno verbaliza y toma conciencia de una norma lingüística.'},
+{q:'¿Qué tipo de conocimiento fomenta: "Escucha el diálogo y marca en el mapa la ruta que describe el hablante"?',opts:['DEC, porque requiere atención consciente.','PRO, porque el alumno procesa el mensaje globalmente para realizar una tarea.','DEC y PRO.'],ans:1,exp:'Esta unfocused skill activity centra al alumno en extraer significado del mensaje para completar una tarea comunicativa real, lo que fomenta el conocimiento procedimental (PRO).'},
+{q:'¿Qué tipo de conocimiento fomenta: "Transforma las siguientes oraciones activas en pasiva"?',opts:['DEC, porque es un ejercicio controlado sobre una forma gramatical concreta.','PRO, porque el alumno practica la lengua.','DEC y PRO.'],ans:0,exp:'Transformar oraciones activas en pasivas es un ejercicio focused centrado en una forma gramatical concreta. Fomenta el conocimiento declarativo (DEC).'},
+{q:'¿Qué tipo de conocimiento fomenta: "Debate en clase: ¿deben los móviles estar prohibidos en los colegios?"?',opts:['DEC, porque usan vocabulario específico.','PRO, porque usan la lengua de forma espontánea con un objetivo comunicativo real.','DEC y PRO.'],ans:1,exp:'Un debate es una unfocused skill activity (MFI): los alumnos usan la lengua espontáneamente para expresar opiniones reales. El foco está en el mensaje, no en la forma, fomentando PRO.'},
+{q:'¿Qué tipo de conocimiento fomenta: "Lee el texto y subraya todos los verbos en pasado"?',opts:['PRO, porque el alumno lee comprensivamente.','DEC, porque el alumno aplica conscientemente su conocimiento gramatical para identificar formas.','DEC y PRO.'],ans:1,exp:'Subrayar verbos en pasado requiere aplicar conscientemente el conocimiento gramatical sobre formas verbales. Es una focused activity que fomenta DEC.'},
+{q:'¿Qué tipo de conocimiento fomenta: "Simula una entrevista de trabajo en inglés con tu compañero"?',opts:['DEC, porque los alumnos memorizan preguntas.','PRO, porque usan la lengua funcionalmente en un contexto simulado real.','DEC y PRO.'],ans:1,exp:'Una simulación de entrevista de trabajo es una unfocused skill activity: los alumnos usan la lengua de forma funcional y espontánea con un objetivo comunicativo claro. Fomenta PRO.'},
+{q:'¿Cuál de estas actividades fomenta EXCLUSIVAMENTE PRO?',opts:['Subrayar todos los adjetivos del texto.','Completar huecos con la forma verbal correcta.','Presentar oralmente tus vacaciones sin preparación previa.'],ans:2,exp:'Presentar oralmente sin preparación previa obliga al alumno a activar la lengua de forma automática y espontánea: conocimiento procedimental (PRO). Las otras dos son actividades focused que fomentan DEC.'},
+{q:'¿Cuál de estas actividades fomenta EXCLUSIVAMENTE DEC?',opts:['Conversar con un compañero sobre tu película favorita.','Clasificar una lista de verbos irregulares según su patrón de cambio.','Escribir un correo informal a un amigo.'],ans:1,exp:'Clasificar verbos irregulares según sus patrones es una focused activity que requiere atención consciente a las formas gramaticales. Fomenta exclusivamente DEC.'},
+{q:'La hipótesis del noticing de Schmidt justifica la instrucción explícita porque...',opts:['Demuestra que PRO se adquiere mejor sin instrucción formal.','Sin atención consciente a la forma (DEC), el input no se convierte en intake.','El alumno solo puede aprender reglas de forma consciente.'],ans:1,exp:'Schmidt (1990) sostiene que para que el input se convierta en intake, el alumno debe prestar atención consciente a las formas lingüísticas. Esto justifica el desarrollo de DEC como paso previo al dominio procedimental.'},
+{q:'Según Ellis (2015), ¿qué papel cumple la instrucción gramatical explícita (DEC)?',opts:['No tiene ningún efecto sobre PRO.','Desarrolla DEC, que con suficiente práctica puede favorecer el desarrollo de PRO.','Solo sirve para aprobar exámenes.'],ans:1,exp:'Ellis (2015) defiende que la instrucción gramatical explícita desarrolla DEC y que, con suficiente práctica, este puede favorecer el desarrollo de PRO. Conecta con la strong-interface position.'},
+{q:'¿Qué tipo de conocimiento fomenta: "Analiza el texto y señala qué conectores usa el autor y para qué"?',opts:['DEC, porque requiere análisis consciente y verbalización de funciones lingüísticas.','PRO, porque el alumno lee el texto.','DEC y PRO.'],ans:0,exp:'Analizar y verbalizar las funciones de los conectores discursivos es metalenguaje: fomenta conocimiento declarativo (DEC). El alumno toma conciencia consciente de recursos lingüísticos del texto.'},
+{q:'¿Qué tipo de conocimiento fomenta: "Escucha la canción y canta siguiendo la letra"?',opts:['DEC, porque el alumno memoriza las letras.','DEC y PRO.','PRO, porque el alumno procesa la lengua de forma global y la produce automáticamente.'],ans:2,exp:'Escuchar y cantar siguiendo una canción implica procesamiento global del lenguaje y producción oral automatizada: una unfocused activity que fomenta el conocimiento procedimental (PRO).'},
+{q:'¿Por qué es importante que el docente conozca la distinción DEC / PRO?',opts:['Porque DEC siempre es mejor que PRO.','Para diseñar actividades variadas que desarrollen ambos tipos de conocimiento de forma equilibrada.','Porque PRO no puede enseñarse en el aula.'],ans:1,exp:'Conocer DEC/PRO permite diseñar secuencias equilibradas: focused activities para desarrollar DEC y unfocused activities para desarrollar PRO, logrando un aprendizaje completo y funcional.'}
+];
+
+/* ═══════════════════════════════════
+   BANCO 1 · FORMACIÓN DISCIPLINAR
+═══════════════════════════════════ */
+const BANCO_1 = [
+{q:'¿Cómo define Lantolf (1999) el proceso de aprendizaje de una lengua extranjera?',opts:['Solo como adquisición lingüística','Como second language acquisition + second culture acquisition','Como proceso únicamente cognitivo','Como memorización de reglas gramaticales'],ans:1,exp:'Lantolf (1999) sostiene que aprender una LE implica simultáneamente la adquisición de la lengua y de la cultura asociada.'},
+{q:'¿Cuál es la crítica más frecuente a los programas bilingües en España?',opts:['Que son demasiado caros','Que ni aprenden los contenidos ni aprenden inglés','Que solo favorecen a alumnos de familias acomodadas','Que no están regulados por ley'],ans:1,exp:'La crítica más extendida es que los programas bilingües producen un doble perjuicio: los alumnos no adquieren bien los contenidos curriculares ni el idioma.'},
+{q:'Según el tema, ¿qué significa el liderazgo en el aula de idiomas?',opts:['Aplicar normas estrictas de disciplina','Ser el más conocedor de la materia','Mantener un clima apropiado que favorezca el aprendizaje','Evitar cualquier conflicto entre alumnos'],ans:2,exp:'Liderazgo no es autoritarismo. Es la capacidad de mantener un clima apropiado que favorezca el aprendizaje y el bienestar docente.'},
+{q:'¿Cuál de las siguientes NO es una de las 4 competencias docentes según Páez (2001)?',opts:['Capacidad de expresión en la lengua extranjera','Planificación, organización y ejecución','Dominio de las redes sociales educativas','Conocimiento lingüístico y técnicas didácticas'],ans:2,exp:'Páez (2001) identifica competencias de planificación, conocimiento del contenido, expresión en LE y conocimiento lingüístico, pero no menciona redes sociales.'},
+{q:'¿Por qué el docente NO debe amenazar a los alumnos con metodologías tradicionales?',opts:['Porque están prohibidas por ley','Porque convierte las metodologías activas en premios y las tradicionales en castigos','Porque los alumnos modernos no las entienden','Porque el libro del profesor no las contempla'],ans:1,exp:'Usar metodologías tradicionales como amenaza distorsiona el valor de cada enfoque: las metodologías activas NO son un premio ni las tradicionales un castigo.'},
+{q:'¿Cuál es el principal motivo de las conductas disruptivas en el aula según el tema?',opts:['La falta de autoridad del profesor','Los problemas familiares de los alumnos','La falta de motivación del alumnado','La excesiva carga curricular'],ans:2,exp:'Aunque hay muchos factores, el tema señala la falta de motivación como principal motivo de conductas problemáticas en el aula.'},
+{q:'¿Qué ley educativa española derogó la LOMCE y está actualmente vigente?',opts:['LOE (2006)','LOGSE (1990)','LOMLOE (2020)','LGE (1970)'],ans:2,exp:'La LOMLOE (Ley Orgánica 3/2020) derogó la LOMCE e incorporó los ODS de la Agenda 2030.'},
+{q:'¿Cuál es el nivel MCER de un usuario capaz de comprender prácticamente todo lo que oye o lee?',opts:['B2','C1','C2','B1'],ans:2,exp:'C2 es el nivel de Maestría: comprende con facilidad prácticamente todo lo que oye o lee. No equivale a hablante nativo.'},
+{q:'¿Cuántas partes tiene el Portfolio Europeo de las Lenguas?',opts:['Dos: Pasaporte y Dossier','Tres: Pasaporte, Biografía Lingüística y Dossier','Cuatro: Pasaporte, Biografía, Dossier y Portafolio digital','Una sola parte integral'],ans:1,exp:'El Portfolio Europeo consta de tres partes: Pasaporte de Lenguas, Biografía Lingüística y Dossier.'},
+{q:'¿Qué dos objetivos primordiales establece el preámbulo del MCERL?',opts:['Evaluación de niveles y certificación oficial','Fomentar la reflexión y facilitar la comunicación entre profesionales','Unificar exámenes y establecer cuotas de idiomas','Promover el inglés y el francés como lenguas europeas oficiales'],ans:1,exp:'El MCERL busca fomentar la reflexión sobre el aprendizaje de lenguas y facilitar que los profesionales se comuniquen sobre objetivos y métodos.'},
+{q:'¿Qué competencia clave implica el uso apropiado y eficaz de distintas lenguas para el aprendizaje?',opts:['CCL — Comunicación Lingüística','CPL — Competencia Plurilingüe','CCEC — Conciencia y Expresiones Culturales','CPSAA — Aprender a Aprender'],ans:1,exp:'La Competencia Plurilingüe (CPL) implica usar distintas lenguas de forma apropiada y eficaz, respetando la diversidad lingüística.'},
+{q:'Según el Decreto 235/2022 de Murcia, ¿en cuántos bloques se estructuran los saberes básicos de Lengua Extranjera?',opts:['Dos bloques: conocimientos y destrezas','Cuatro bloques según las cuatro destrezas comunicativas','Tres bloques: conocimientos (saber), destrezas (saber hacer) y actitudes (saber ser)','Cinco bloques según el MCER'],ans:2,exp:'Los saberes básicos se estructuran en tres bloques que integran conocimientos (saber), destrezas (saber hacer) y actitudes (saber ser).'},
+{q:'¿Cuántas unidades del libro se recomienda analizar al evaluar un libro de texto?',opts:['Una (la unidad de muestra editorial)','Dos (inicio y final)','Tres (inicio, central y final)','Todas las unidades del libro'],ans:2,exp:'Se recomienda analizar tres unidades: una de la primera parte, otra del centro y otra del final, para verificar la coherencia del libro.'},
+{q:'¿Cuál es la principal desventaja de los audios tradicionales frente a los vídeos?',opts:['Son demasiado cortos para trabajar en clase','El oyente no puede beneficiarse del lenguaje corporal ni de la información visual','Son siempre de nivel muy avanzado','No se adaptan a ningún nivel curricular'],ans:1,exp:'Los audios sin imagen privan al oyente del lenguaje corporal, expresiones faciales e información contextual del entorno comunicativo.'},
+{q:'¿Cuál es la "regla de oro" para adaptar material real al aula?',opts:['Siempre simplificar el material a nivel A1','A mayor dificultad del material, más fácil debe ser la tarea del alumno','Usar solo materiales validados por la editorial','El material real nunca debe usarse sin adaptación completa'],ans:1,exp:'La regla de oro es: a mayor dificultad del material, más fácil debe ser la tarea que realicen los alumnos, y viceversa.'},
+{q:'¿Qué herramienta permite crear vídeos interactivos y saber cuántas veces los han visto los alumnos?',opts:['Kahoot','Pixton','EdPuzzle','Genially'],ans:2,exp:'EdPuzzle permite crear vídeos interactivos (con preguntas o narración) y registra si los alumnos los han visto y cuántas veces.'},
+{q:'¿Qué son las flashcards y para qué son especialmente útiles?',opts:['Tarjetas de puntuación para gamificación','Tarjetas con imágenes (con o sin palabra) útiles como recursos nemotécnicos','Aplicaciones digitales para crear vocabulario','Fichas de evaluación continua'],ans:1,exp:'Las flashcards son tarjetas con imagen que sirven como recursos nemotécnicos. Son válidas también en Secundaria si el formato es apropiado.'},
+{q:'¿Cuál es la función pedagógica adicional que pueden cumplir los pósteres en el aula?',opts:['Solo decorativa para ambientar el aula','Facilitar acceso informal a información y servir de base para actividades','Sustituir al libro de texto','Exclusivamente para exposiciones finales de curso'],ans:1,exp:'Los pósteres bien usados permiten al alumno acceder a información de forma fácil y casi accidental, y sirven de base para actividades dinámicas.'},
+{q:'¿Cuál de las siguientes afirmaciones describe mejor la formación permanente del profesorado según la ley educativa?',opts:['Es un derecho voluntario y opcional','Es un derecho y una obligación del profesorado, y responsabilidad de las Administraciones y centros','Solo corresponde a las Administraciones educativas organizarla','Es exclusiva del profesorado universitario'],ans:1,exp:'La formación permanente es simultáneamente un derecho y una obligación del profesorado, además de una responsabilidad compartida de las Administraciones y los centros docentes.'},
+{q:'¿Cuál es la principal diferencia entre Erasmus+ KA1 y KA2 en el ámbito escolar?',opts:['KA1 es solo para alumnos; KA2 solo para profesores','KA1 financia movilidad de personas; KA2 financia cooperación y asociaciones estratégicas entre centros','KA1 es europeo; KA2 es nacional','No hay diferencia práctica entre ambas acciones'],ans:1,exp:'KA1 (Movilidad educativa entre personas) financia el desarrollo profesional mediante movilidad; KA2 (Cooperación entre organismos) permite crear asociaciones estratégicas.'},
+{q:'¿Qué significa el acrónimo AICLE?',opts:['Aprendizaje Integrado de Contenidos y Lengua Extranjera','Aprendizaje Integrado de Contenidos y Lenguaje','Aprendizaje Innovador de Currículum y Lengua Europea','Asociación Internacional de Centros de Lenguas Europeas'],ans:1,exp:'AICLE significa Aprendizaje Integrado de Contenidos y Lenguaje. Sus siglas en inglés son CLIL (Content and Language Integrated Learning).'},
+{q:'¿Qué es el "soft CLIL" o "AICLE moderado"?',opts:['Un programa AICLE reducido solo para Educación Primaria','Libros de texto de idiomas que incluyen secciones con contenido de otras asignaturas','La versión simplificada del MCERL para niveles bajos','Un programa piloto europeo aún no implantado en España'],ans:1,exp:'El "soft CLIL" se refiere a libros de texto de idiomas que incorporan secciones con contenido curricular de otras asignaturas, sin ser un programa bilingüe completo.'},
+{q:'¿Cuál de las plataformas Erasmus+ es la comunidad en línea de escuelas más grande de Europa?',opts:['School Education Gateway','Plataforma de Resultados de Proyectos Erasmus+','eTwinning','SEPIE'],ans:2,exp:'eTwinning es la comunidad en línea de escuelas más grande de Europa, donde los profesores pueden colaborar en proyectos y desarrollar ideas para Erasmus+.'},
+{q:'¿Cuál es el papel del docente de idiomas en un centro bilingüe aunque no imparta asignaturas de contenido?',opts:['Ninguno especial; solo se ocupa de las clases de lengua extranjera','Asesor lingüístico y metodológico, cooperando en la implantación del proyecto bilingüe','Coordinador exclusivo del programa Erasmus+ del centro','Evaluador externo del nivel de inglés del alumnado'],ans:1,exp:'El docente de idiomas coopera en la implantación del programa bilingüe y realiza una labor de asesoramiento lingüístico y metodológico.'},
+{q:'El conocimiento de un idioma internacional…',opts:['Solo afecta al acercamiento cultural de los pueblos','Supone que los jóvenes conozcan una lengua nacional y una lengua minoritaria','Es indispensable para que un país alcance niveles de desarrollo óptimos'],ans:2,exp:'Según Delors (1996), el dominio de idiomas está directamente relacionado con el desarrollo económico de un país y es requisito para acceder al mercado laboral.'},
+{q:'En situaciones de multilingüismo…',opts:['Es conveniente que se enseñe la lengua mayoritaria desde edades tempranas aunque se pierda la materna','Es conveniente que el niño comience la alfabetización en lengua materna y luego se incorpore un idioma de comunicación','La educación hasta los 14 años debe ser íntegramente en idioma materno'],ans:1,exp:'Lo recomendable es comenzar la alfabetización en lengua materna como base cognitiva sólida, incorporando después la lengua de comunicación.'},
+{q:'Según investigaciones recientes, las personas bilingües…',opts:['Son más inteligentes que los monolingües','Utilizan partes diferentes del cerebro para cambiar de tarea cognitiva','Ambas respuestas son falsas'],ans:1,exp:'La neurociencia muestra diferencias funcionales en el cerebro bilingüe, especialmente en la gestión de tareas cognitivas. Afirmar que son más inteligentes en general es incorrecto.'},
+{q:'Las competencias lingüística, sociolingüística, discursiva y estratégica son partes de la competencia…',opts:['Metodológica','Comunicativa','Profesional'],ans:1,exp:'El modelo de Canale y Swain (1980) establece precisamente estos cuatro componentes de la competencia comunicativa.'},
+{q:'La habilidad para utilizar e interpretar las reglas y formas de la lengua extranjera correctamente se conoce como…',opts:['Competencia lingüística','Competencia estratégica','Competencia discursiva'],ans:0,exp:'La competencia lingüística abarca el conocimiento y uso correcto del código lingüístico: reglas gramaticales, vocabulario, fonología y ortografía.'},
+{q:'La Unión Europea en materia de educación…',opts:['Puede aprobar leyes en los distintos Estados miembros','No puede aprobar leyes pero puede realizar una labor de asesoramiento','No puede aprobar leyes ni debe asesorar, debe mantener postura neutral'],ans:1,exp:'La UE no tiene competencias directas en educación pero realiza una función de asesoramiento y coordinación, como muestra el Marco ET2020.'},
+{q:'En la LOMLOE, los conocimientos, destrezas y actitudes necesarias para adquirir las competencias específicas de una materia son…',opts:['Los criterios de evaluación','Las competencias clave','Los saberes básicos'],ans:2,exp:'Los saberes básicos integran conocimientos (saber), destrezas (saber hacer) y actitudes (saber ser) propios de cada materia.'},
+{q:'Documento que recoge los estándares y criterios europeos que miden el nivel de competencia en una lengua…',opts:['LOMLOE','MCERL','Currículum'],ans:1,exp:'El MCERL (Marco Común Europeo de Referencia para las Lenguas) define la escala de seis niveles A1-C2 para medir la competencia lingüística.'},
+{q:'Según el MCERL, una persona que se expresa espontáneamente con gran fluidez y diferencia pequeños matices de significado en situaciones complejas es…',opts:['Un usuario básico','Un usuario independiente','Un usuario competente'],ans:2,exp:'Esta descripción corresponde al nivel C2, dentro del bloque de usuario competente (C1-C2).'},
+{q:'¿A qué nivel del MCERL corresponde: "comprende y utiliza expresiones cotidianas de uso muy frecuente, así como frases sencillas para necesidades inmediatas"?',opts:['B2','C2','A1'],ans:2,exp:'Este descriptor es exactamente el nivel A1 del MCERL, el nivel principiante o de iniciación.'},
+{q:'A la hora de seleccionar material docente…',opts:['Debemos buscar siempre materiales reales','Es más conveniente utilizar fuentes digitales por su variedad','La variedad de contenidos digitales puede suponer tanto una ventaja como un inconveniente'],ans:2,exp:'El docente debe tener una actitud crítica: la variedad digital es una ventaja por su riqueza pero también un inconveniente sin criterios claros de selección.'},
+{q:'Se entiende por materiales "reales"…',opts:['Materiales que provienen de fuentes digitales','Materiales no destinados a la enseñanza de idiomas','Materiales con actividades que engloban todas las destrezas'],ans:1,exp:'Los materiales auténticos son producidos por y para hablantes nativos en contextos reales: periódicos, anuncios, menús, canciones, etc.'},
+{q:'Cuando se analiza un libro de texto lo más conveniente es…',opts:['Analizar todas las unidades del libro','Comparar las unidades de muestra con otras unidades','Seleccionar una unidad al azar y analizarla'],ans:1,exp:'Hay que contrastar las unidades de muestra (las más atractivas de la editorial) con otras unidades para comprobar si son representativas del conjunto.'},
+{q:'Una lista de control…',opts:['Controla la asistencia del alumno a clase','Debe estar incluida en los recursos adicionales de todos los libros de texto','Es una herramienta para la evaluación tanto de alumnos como de materiales docentes'],ans:2,exp:'La lista de control es un instrumento de evaluación versátil que puede aplicarse para evaluar el desempeño de los alumnos y la calidad de los materiales didácticos.'},
+{q:'En un libro de texto para enseñanza de idiomas, el formato externo y la estructura…',opts:['No deben tenerse en cuenta ya que prima el contenido','Forman parte de los aspectos a tener en cuenta a la hora de analizar un libro','Abarcan aspectos metodológicos y por ello deben tenerse en cuenta'],ans:1,exp:'El análisis de un libro debe ser global: el formato y la estructura influyen en la usabilidad y motivación del alumnado, y deben considerarse junto al contenido.'},
+{q:'La formación permanente del profesorado de idiomas…',opts:['Es de carácter voluntario, pero altamente recomendable','Debe estar orientada solo a la mejora de las competencias lingüísticas','Constituye un derecho y obligación del profesorado recogido en la ley'],ans:2,exp:'El artículo 102 de la LOE (modificada por la LOMLOE) establece que la formación permanente es un derecho y una obligación de todos los docentes.'},
+{q:'¿Cuál de estas herramientas digitales conecta virtualmente a padres, profesores y alumnos creando una comunidad educativa online?',opts:['Exelearning','Google Classroom','Educaplay'],ans:1,exp:'Google Classroom está diseñada para conectar a todos los miembros de la comunidad educativa en un mismo espacio digital.'},
+{q:'En una actividad donde los alumnos extraen información de un texto y la clasifican en una tabla, ¿qué competencia clave se fomenta además de la lingüística?',opts:['La competencia cultural','La competencia emprendedora','La competencia personal, social y de aprender a aprender'],ans:2,exp:'Los procesos de extracción y clasificación son habilidades metacognitivas propias de la competencia de aprender a aprender.'},
+{q:'¿Qué acción clave de Erasmus+ fomenta la movilidad del profesorado y alumnado para acciones formativas en otros países?',opts:['KA2 (acción clave 2)','KA3 (acción clave 3)','KA1 (acción clave 1)'],ans:2,exp:'KA1 (Acción Clave 1) está dedicada a la movilidad de personas para aprendizaje y formación en otros países europeos.'},
+{q:'¿Cuál de estas competencias clave hace referencia a la alfabetización en información y datos, la comunicación y la educación mediática?',opts:['La competencia comunicativa','La competencia digital','La competencia emprendedora'],ans:1,exp:'La competencia digital abarca la alfabetización en información y datos, la comunicación en entornos digitales y la educación mediática.'},
+{q:'Nivel MCERL: "No tengo ninguna dificultad para comprender cualquier tipo de lengua hablada, tanto en conversaciones en vivo como en discursos retransmitidos a velocidad nativa."',opts:['C1','B2','C2'],ans:2,exp:'C2 es el nivel de Maestría, el máximo dominio de la lengua.'},
+{q:'Nivel MCERL: "Comprendo textos largos y complejos de carácter literario o basados en hechos, apreciando distinciones de estilo. Comprendo artículos especializados e instrucciones técnicas largas."',opts:['C1','B2','C2'],ans:0,exp:'C1 corresponde al nivel de Dominio operativo eficaz.'},
+{q:'Nivel MCERL: "Reconozco palabras y expresiones muy básicas relativas a mí mismo, a mi familia y a mi entorno inmediato cuando se habla despacio y con claridad."',opts:['A2','A1','B1'],ans:1,exp:'A1 es el nivel principiante o de iniciación, el más básico del MCERL.'},
+{q:'Nivel MCERL: "Sabe expresarse de forma fluida y espontánea sin muestras muy evidentes de esfuerzo para encontrar la expresión adecuada."',opts:['C2','B2','C1'],ans:2,exp:'C1 describe fluidez y espontaneidad sin esfuerzo evidente.'},
+{q:'Nivel MCERL: "Sabe describir en términos sencillos aspectos de su pasado y su entorno, así como cuestiones relacionadas con sus necesidades inmediatas."',opts:['A1','A2','B1'],ans:1,exp:'A2 corresponde al nivel elemental o plataforma.'},
+{q:'Nivel MCERL: "Es capaz de comprender una amplia variedad de textos extensos y con cierto nivel de exigencia, así como reconocer en ellos sentidos implícitos."',opts:['B2','C2','C1'],ans:2,exp:'C1 permite comprender textos exigentes y captar sentidos implícitos.'},
+{q:'Nivel MCERL: "Utilizo una serie de expresiones y frases para describir con términos sencillos a mi familia y otras personas, mis condiciones de vida y mi trabajo actual."',opts:['A2','A1','B1'],ans:0,exp:'A2 (elemental) permite describir situaciones cotidianas con expresiones y frases sencillas.'},
+{q:'Nivel MCERL: "Presento descripciones o argumentos de forma clara y fluida con un estilo adecuado al contexto y una estructura lógica y eficaz."',opts:['B2','C2','C1'],ans:1,exp:'C2 supone el dominio máximo, con presentaciones claras, fluidas y perfectamente adaptadas al contexto.'},
+{q:'Nivel MCERL: "Puedo participar espontáneamente en conversaciones sobre temas cotidianos de interés personal: familia, aficiones, trabajo, viajes y acontecimientos actuales."',opts:['A2','B1','B2'],ans:1,exp:'B1 es el nivel umbral, que permite la participación en conversaciones habituales de forma espontánea.'},
+{q:'Nivel MCERL: "Comprendo las ideas principales de programas de radio o televisión que tratan temas actuales cuando la articulación es relativamente lenta y clara."',opts:['A2','B2','B1'],ans:2,exp:'B1 (umbral) permite comprender los puntos principales cuando la articulación es clara.'},
+{q:'Nivel MCERL: "Soy capaz de escribir textos claros y detallados sobre una amplia serie de temas. Puedo escribir redacciones o informes transmitiendo información o proponiendo motivos."',opts:['A2','B1','B2'],ans:2,exp:'B2 (avanzado) permite escribir textos claros y detallados sobre temas diversos, incluyendo informes y redacciones.'},
+{q:'Nivel MCERL: "Posibilita la comunicación normal con hablantes nativos. Puedo tomar parte activa en debates explicando y defendiendo mis puntos de vista."',opts:['C1','B1','B2'],ans:2,exp:'B2 permite la comunicación fluida con nativos y la defensa de puntos de vista en debates.'},
+{q:'Nivel MCERL: "Puede expresarse espontáneamente con gran fluidez y con un grado de precisión que le permite diferenciar pequeños matices de significado incluso en situaciones complejas."',opts:['B2','C2','C1'],ans:1,exp:'C2 es el nivel de Maestría, el máximo dominio de la lengua extranjera.'},
+{q:'Nivel MCERL: "Puede relacionarse con hablantes nativos con un grado suficiente de fluidez y naturalidad de modo que la comunicación se realice sin esfuerzo por ninguno de los interlocutores."',opts:['B2','B1','C1'],ans:0,exp:'B2 (avanzado) permite la comunicación natural y fluida con hablantes nativos.'},
+{q:'Nivel MCERL: "Soy capaz de leer artículos e informes relativos a problemas contemporáneos en los que los autores adoptan posturas o puntos de vista concretos."',opts:['B1','C1','B2'],ans:2,exp:'B2 permite leer textos complejos como artículos de opinión e informes sobre temas contemporáneos.'},
+{q:'Nivel MCERL: "Comprendo discursos y conferencias extensos e incluso sigo líneas argumentales complejas siempre que el tema sea relativamente conocido."',opts:['B2','C1','B1'],ans:0,exp:'B2 permite seguir discursos y conferencias extensas sobre temas conocidos.'},
+{q:'Nivel MCERL: "Soy capaz de leer con facilidad prácticamente todas las formas de lengua escrita, incluyendo textos abstractos y lingüísticamente complejos como manuales y obras literarias."',opts:['C1','B2','C2'],ans:2,exp:'C2 permite leer con facilidad prácticamente cualquier tipo de texto escrito.'},
+{q:'Nivel MCERL: "Puede producir textos claros y detallados sobre temas diversos, así como defender un punto de vista indicando los pros y los contras de las distintas opciones."',opts:['B1','C1','B2'],ans:2,exp:'B2 permite producir textos claros y detallados y defender puntos de vista con argumentos.'},
+{q:'Nivel MCERL: "Sabe desenvolverse en la mayor parte de las situaciones que pueden surgir durante un viaje por zonas donde se utiliza la lengua."',opts:['B2','B1','A2'],ans:1,exp:'B1 (umbral) permite desenvolverse en la mayoría de situaciones cotidianas de viaje.'},
+{q:'Nivel MCERL: "Comprendo discursos extensos incluso cuando no están estructurados con claridad y cuando las relaciones están solo implícitas. Comprendo sin mucho esfuerzo programas de televisión y películas."',opts:['C1','B2','B1'],ans:0,exp:'C1 permite comprender discursos complejos y poco estructurados, y seguir películas sin esfuerzo.'},
+{q:'Nivel MCERL: "Es capaz de comprender frases y expresiones de uso frecuente relacionadas con áreas que le son relevantes: información sobre sí mismo, compras, lugares de interés, ocupaciones."',opts:['A2','B1','A1'],ans:0,exp:'A2 (elemental) permite comprender expresiones frecuentes sobre temas cotidianos relevantes.'},
+{q:'Nivel MCERL: "Puede relacionarse de forma elemental siempre que su interlocutor hable despacio y con claridad y esté dispuesto a cooperar."',opts:['B1','A1','A2'],ans:1,exp:'A1 es el nivel más básico, donde la comunicación requiere la colaboración activa del interlocutor.'},
+{q:'Nivel MCERL: "Es capaz de producir textos sencillos y coherentes sobre temas que le son familiares o en los que tiene un interés personal."',opts:['B1','B2','A2'],ans:0,exp:'B1 (umbral) permite producir textos sencillos y coherentes sobre temas conocidos.'},
+{q:'Nivel MCERL: "Comprendo textos redactados en una lengua de uso habitual y cotidiano o relacionado con el trabajo. Comprendo la descripción de sentimientos y deseos en cartas personales."',opts:['C1','B1','B2'],ans:1,exp:'B1 permite comprender textos cotidianos y cartas personales sobre sentimientos y deseos.'},
+{q:'Nivel MCERL: "Soy capaz de leer textos muy breves y sencillos. Sé encontrar información específica y predecible en escritos cotidianos como anuncios, menús y horarios."',opts:['A1','A2','B1'],ans:1,exp:'A2 permite leer textos muy sencillos y cotidianos para extraer información específica.'},
+{q:'Nivel MCERL: "Puede presentarse a sí mismo y a otros, pedir y dar información personal básica sobre su domicilio, sus pertenencias y las personas que conoce."',opts:['B1','A1','B2'],ans:1,exp:'A1 es el nivel de inicio donde el usuario puede gestionar presentaciones e información personal muy básica.'},
+{q:'Nivel MCERL: "Es capaz de entender las ideas principales de textos complejos que traten de temas concretos o abstractos, incluso si son de carácter técnico en su campo de especialización."',opts:['B2','C1','B1'],ans:0,exp:'B2 (avanzado) permite entender textos complejos, tanto concretos como abstractos, en el área de especialización.'},
+{q:'Nivel MCERL: "Sé enlazar frases para describir experiencias, sueños, esperanzas y ambiciones. Puedo explicar y justificar brevemente mis opiniones y narrar una historia o la trama de un libro."',opts:['B1','B2','C1'],ans:0,exp:'B1 (umbral) permite narrar experiencias y justificar opiniones de forma sencilla.'},
+{q:'Nivel MCERL: "Puede hacer un uso flexible y efectivo del idioma para fines sociales, académicos y profesionales."',opts:['C2','B2','C1'],ans:2,exp:'C1 describe el uso flexible y efectivo del idioma para fines sociales, académicos y profesionales.'},
+{q:'Nivel MCERL: "Comprendo frases y el vocabulario más habitual sobre temas de interés personal. Soy capaz de captar la idea principal de avisos y mensajes breves, claros y sencillos."',opts:['A2','A1','B1'],ans:0,exp:'A2 (elemental) permite comprender vocabulario habitual y captar la idea principal de mensajes sencillos.'},
+{q:'Nivel MCERL: "Soy capaz de escribir notas y mensajes breves y sencillos relativos a mis necesidades inmediatas. Puedo escribir cartas personales muy sencillas agradeciendo algo."',opts:['A2','B2','B1'],ans:0,exp:'A2 permite escribir notas breves y cartas personales muy sencillas.'},
+{q:'El Cuadro 2 de niveles comunes de referencia del MCERL, ¿qué tipos de comprensión describe?',opts:['Auditiva y de lectura','Auditiva y de expresión','Gramatical y auditiva'],ans:0,exp:'El Cuadro 2 describe la comprensión auditiva y la comprensión lectora como las dos dimensiones receptivas del uso de la lengua.'},
+{q:'Nivel MCERL: "Es capaz de comprender los puntos principales de textos claros y en lengua estándar sobre cuestiones conocidas del trabajo, estudio u ocio."',opts:['B1','B2','C1'],ans:0,exp:'B1 (umbral) permite comprender los puntos principales de textos estándar sobre temas conocidos.'},
+{q:'Nivel MCERL: "Me expreso con fluidez y espontaneidad. Utilizo el lenguaje con flexibilidad y eficacia para fines sociales y profesionales. Formulo ideas y opiniones con precisión."',opts:['A2','B2','C1'],ans:2,exp:'C1 describe el uso flexible y eficaz del idioma con precisión en contextos sociales y profesionales.'},
+{q:'Nivel MCERL: "Sabe comunicarse en tareas simples y cotidianas que no requieren más que intercambios sencillos y directos de información sobre cuestiones conocidas o habituales."',opts:['A2','B1','C1'],ans:0,exp:'A2 (elemental) permite comunicarse en tareas simples con intercambios directos de información básica.'},
+{q:'Nivel MCERL: "Puede producir textos claros, bien estructurados y detallados sobre temas de cierta complejidad, mostrando un uso correcto de los mecanismos de organización y cohesión del texto."',opts:['C2','B2','C1'],ans:2,exp:'C1 permite producir textos bien estructurados sobre temas complejos con buen dominio de la cohesión textual.'},
+{q:'Nivel MCERL: "Tomo parte sin esfuerzo en cualquier conversación o debate y conozco bien modismos, frases hechas y expresiones coloquiales. Transmito matices sutiles de sentido con precisión."',opts:['C2','A2','B1'],ans:0,exp:'C2 es el nivel de Maestría, con dominio total de modismos, expresiones coloquiales y matices sutiles.'},
+{q:'Nivel MCERL: "Soy capaz de escribir textos sencillos y bien enlazados sobre temas conocidos o de interés personal. Puedo escribir cartas personales describiendo experiencias e impresiones."',opts:['B1','B2','A2'],ans:0,exp:'B1 (umbral) permite escribir textos sencillos y coherentes sobre temas familiares.'},
+{q:'Nivel MCERL: "Soy capaz de expresarme en textos claros y bien estructurados sobre temas complejos en cartas, redacciones o informes. Selecciono el estilo apropiado para los lectores."',opts:['B2','B1','C1'],ans:2,exp:'C1 permite escribir textos bien estructurados sobre temas complejos adaptando el estilo al destinatario.'},
+{q:'Nivel MCERL: "Sabe reconstruir la información y los argumentos procedentes de diversas fuentes y presentarlos de manera coherente y resumida."',opts:['B1','B2','C2'],ans:2,exp:'C2 supone el dominio máximo, incluyendo la síntesis de información de múltiples fuentes de forma coherente.'},
+{q:'Nivel MCERL: "Puede describir experiencias, acontecimientos, deseos y aspiraciones, así como justificar brevemente sus opiniones o explicar sus planes."',opts:['B2','B1','A2'],ans:1,exp:'B1 (umbral) permite describir experiencias y justificar brevemente opiniones y planes.'},
+{q:'Nivel MCERL: "Presento descripciones claras y detalladas de una amplia serie de temas relacionados con mi especialidad. Sé explicar un punto de vista exponiendo ventajas e inconvenientes."',opts:['C1','A2','B2'],ans:2,exp:'B2 (avanzado) permite presentar descripciones detalladas sobre la especialidad y argumentar pros y contras.'},
+{q:'Nivel MCERL: "Puedo comunicarme en tareas sencillas y habituales. Soy capaz de realizar intercambios sociales muy breves aunque no puedo mantener la conversación por mí mismo."',opts:['A1','A2','B1'],ans:1,exp:'A2 (elemental) permite intercambios breves pero no sostener una conversación de forma autónoma.'},
+{q:'Nivel MCERL: "Soy capaz de escribir textos claros y fluidos en un estilo apropiado. Escribo resúmenes y reseñas de obras profesionales o literarias."',opts:['C2','B2','C1'],ans:0,exp:'C2 permite escribir con total fluidez y dominio estilístico, incluyendo reseñas y resúmenes de obras complejas.'},
+{q:'Nivel MCERL: "Utilizo expresiones y frases sencillas para describir el lugar donde vivo y las personas que conozco."',opts:['B1','A1','A2'],ans:1,exp:'A1 es el nivel más básico, donde el usuario solo puede manejar expresiones y frases muy sencillas.'},
+{q:'Definición: "Capacidades para aplicar de forma integrada los contenidos propios de cada enseñanza y etapa educativa, con el fin de lograr la realización adecuada de actividades y resolución eficaz de problemas complejos."',opts:['Contenidos','Objetivos','Competencias'],ans:2,exp:'Esta es la definición de competencias, que implican la aplicación integrada de los contenidos.'},
+{q:'Definición: "El conjunto de conocimientos, habilidades, destrezas y actitudes que contribuyen a la adquisición de las competencias y al logro de los objetivos de la etapa educativa."',opts:['Competencias','Contenidos','Objetivos'],ans:1,exp:'Esta es la definición de contenidos, que incluyen saberes, procedimientos y actitudes de una materia.'},
+{q:'Definición: "Son los referentes relativos a los logros que el alumno debe alcanzar al finalizar una etapa, como resultado de las experiencias de enseñanza-aprendizaje intencionalmente planificadas."',opts:['Contenidos','Competencias','Objetivos'],ans:2,exp:'Esta es la definición de objetivos, los referentes sobre los logros que el alumno debe alcanzar al finalizar la etapa.'},
+{q:'Definición de Currículo…',opts:['La regulación de los elementos para tener certeza sobre los procesos educativos cuando los alumnos no se portan bien','La regulación de los elementos que determinan los procesos de enseñanza y aprendizaje para cada una de las enseñanzas y etapas educativas','La regulación de elementos que se analizan sin tener en cuenta las etapas educativas'],ans:1,exp:'El currículo es la regulación de los elementos que determinan los procesos de enseñanza-aprendizaje para cada enseñanza y etapa educativa.'},
+{q:'Definición de Criterios de evaluación…',opts:['Son el referente específico para evaluar el aprendizaje de los alumnos. Describen aquello que se quiere valorar y que los alumnos deben lograr, tanto en conocimientos como en competencias','Son los referentes relativos a los logros que el alumno debe alcanzar al finalizar la etapa educativa','El conjunto de conocimientos, habilidades, destrezas y actitudes para la adquisición de las competencias'],ans:0,exp:'Los criterios de evaluación son el referente específico para valorar si los alumnos han logrado los aprendizajes esperados en conocimientos y competencias.'},
+{q:'Definición de Estándares de aprendizaje…',opts:['El conjunto de conocimientos, habilidades, destrezas y actitudes para la adquisición de las competencias','Son los referentes relativos a los logros que el alumno debe alcanzar al finalizar la etapa','Son especificaciones de los criterios de evaluación que concretan lo que el alumno debe saber, comprender y saber hacer. Deben ser observables, medibles y evaluables.'],ans:2,exp:'Los estándares de aprendizaje especifican los criterios de evaluación de forma observable, medible y evaluable.'},
+{q:'Competencias lingüísticas del MCERL incluyen…',opts:['Competencia léxica, gramatical, semántica, fonológica, ortográfica y ortoépica','Competencia léxica, lingüística, semántica y pragmática, fonológica, ortográfica y protépica','Competencia léxica, gramática, pragmática, fonológica, ortofonética y ortoépica'],ans:0,exp:'Las competencias lingüísticas del MCERL son: léxica, gramatical, semántica, fonológica, ortográfica y ortoépica.'},
+{q:'¿Sobre la investigación sobre bilingüismo, cuál de las siguientes afirmaciones es un mito?',opts:['Los niños bilingües pueden desarrollar estrategias comunicativas avanzadas','La edad influye en la adquisición de la fonética de un idioma','Los niños que aprenden dos idiomas desde pequeños confunden ambas lenguas permanentemente'],ans:2,exp:'Es un mito que los niños bilingües confundan permanentemente sus lenguas. La investigación demuestra que los niños separan sus sistemas lingüísticos de forma natural.'},
+{q:'¿Cuál de las siguientes afirmaciones sobre la influencia de la UE en la educación de sus Estados miembros es correcta?',opts:['La UE puede imponer leyes educativas a los países miembros','La UE solo tiene una función de asesoramiento y coordinación en educación','La UE no tiene ningún tipo de influencia en los sistemas educativos nacionales'],ans:1,exp:'La UE no puede legislar en materia educativa pero sí ejerce una función de asesoramiento y coordinación, como refleja el Marco ET2020.'},
+{q:'En relación con la LOMLOE, ¿qué nueva perspectiva incorpora esta ley en comparación con sus predecesoras?',opts:['La eliminación del aprendizaje de lenguas extranjeras','La incorporación de los Objetivos de Desarrollo Sostenible (ODS) en la educación','La reducción del número de idiomas enseñados en España'],ans:1,exp:'La LOMLOE incorpora los ODS de la Agenda 2030 de Naciones Unidas como una de sus novedades más destacadas respecto a leyes anteriores.'},
+{q:'¿Cuál es el principal objetivo del Marco Común Europeo de Referencia para las Lenguas (MCERL)?',opts:['Crear una única lengua vehicular en Europa','Facilitar un sistema de niveles homogéneo para el aprendizaje, enseñanza y evaluación de lenguas','Sustituir los sistemas educativos nacionales por un modelo europeo'],ans:1,exp:'El MCERL proporciona una base común para la elaboración de programas de lenguas, orientaciones curriculares y criterios de evaluación en toda Europa.'},
+{q:'Según el MCERL, ¿a qué tipo de usuario corresponden los niveles A1 y A2?',opts:['Usuario competente','Usuario independiente','Usuario principiante o básico'],ans:2,exp:'Los niveles A1 y A2 corresponden al usuario básico o principiante en el sistema de tres categorías del MCERL.'},
+{q:'En el Cuadro de niveles comunes de referencia del MCERL, ¿qué nivel tiene un usuario capaz de comprender con facilidad prácticamente todo lo que oye o lee?',opts:['A2','B2','C1','C2'],ans:3,exp:'C2 es el nivel de Maestría, el máximo, con comprensión casi total de cualquier texto oral o escrito.'},
+{q:'En la legislación educativa, ¿qué elemento curricular recoge los conocimientos, destrezas y actitudes necesarias para adquirir las competencias específicas de cada materia?',opts:['Competencias clave','Criterios de evaluación','Saberes básicos'],ans:2,exp:'Los saberes básicos son los conocimientos, destrezas y actitudes necesarios para adquirir las competencias específicas de cada materia.'},
+{q:'Según el Decreto 235/2022, ¿qué tres bloques principales estructuran los saberes básicos en Lengua Extranjera?',opts:['Comunicación, gramática y fonética','Comprensión oral, expresión escrita y normativa','Comprensión de textos, producción e interacción, y reflexión sobre la lengua y su aprendizaje'],ans:2,exp:'El Decreto 235/2022 de la Región de Murcia estructura los saberes básicos de LE en tres bloques: comprensión, producción/interacción y reflexión lingüística.'},
+{q:'¿Qué documento es clave para la integración de la competencia plurilingüe y cultural en el aprendizaje de idiomas?',opts:['La Ley de Educación Europea','El Portfolio Europeo de las Lenguas','El Código de Competencias Digitales'],ans:1,exp:'El Portfolio Europeo de las Lenguas es el instrumento del Consejo de Europa diseñado para registrar las competencias lingüísticas y culturales del aprendiz.'},
+{q:'¿Cuál de las siguientes afirmaciones sobre el Portfolio Europeo de las Lenguas es FALSA?',opts:['Contiene una autoevaluación basada en el MCERL','Incluye el Pasaporte de Lenguas, la Biografía Lingüística y el Dossier','Es obligatorio para todos los alumnos de secundaria en España'],ans:2,exp:'El Portfolio Europeo de las Lenguas no es obligatorio. Es un instrumento de apoyo al aprendizaje autónomo y la reflexión lingüística.'},
+{q:'¿Qué criterio se recomienda seguir al elegir un libro de texto?',opts:['Basarse solo en las unidades de muestra proporcionadas por la editorial','Analizar varias unidades del libro incluyendo una del inicio, una del centro y otra del final','Elegir el libro con más imágenes y diseño atractivo'],ans:1,exp:'Se deben analizar unidades representativas del libro completo para que la evaluación no quede sesgada por las unidades de muestra de la editorial.'},
+{q:'¿Cuál es una de las principales características del enfoque AICLE (CLIL)?',opts:['Se centra exclusivamente en la gramática de la lengua extranjera','Se basa en la enseñanza de asignaturas no lingüísticas en una lengua extranjera','Sustituye completamente la enseñanza de la lengua materna'],ans:1,exp:'AICLE/CLIL combina el aprendizaje de contenidos curriculares (como Historia o Biología) con el desarrollo de una lengua extranjera de forma integrada.'},
+{q:'Según el Dr. David Marsh, ¿qué elemento es fundamental para garantizar el éxito de los programas CLIL/AICLE en un centro educativo?',opts:['La formación y apoyo continuo al profesorado','La reducción del número de asignaturas impartidas','Evitar el aprendizaje cooperativo'],ans:0,exp:'Marsh señala que la formación y el apoyo continuo al profesorado son el factor determinante para el éxito de cualquier programa CLIL en un centro.'},
+{q:'¿Cuál es el papel del docente de idiomas en un centro bilingüe AICLE?',opts:['Trabajar de forma aislada sin colaborar con otros profesores','Asesorar lingüísticamente a los docentes de otras materias y fomentar el aprendizaje integrado','Enseñar solo gramática sin interacción oral'],ans:1,exp:'El docente de idiomas en un centro AICLE es una pieza clave de asesoramiento lingüístico y metodológico para todos sus compañeros.'},
+{q:'¿Qué organismo de carácter regional se encarga de analizar las necesidades formativas de los docentes?',opts:['Los seminarios regionales de formación docente','El Ministerio de Educación','Los CPR (Centros de Profesorado y Recursos)'],ans:2,exp:'Los CPR (Centros de Profesorado y Recursos) son los organismos regionales responsables de detectar necesidades formativas y organizar la formación del profesorado.'},
+{q:'Los programas de formación de profesorado…',opts:['Pueden estar organizados desde diversos ámbitos e instituciones','Están orientados solo a profesorado de reciente incorporación a la docencia','Dependen exclusivamente de las administraciones educativas regionales'],ans:0,exp:'La formación del profesorado puede ser organizada desde múltiples ámbitos: Ministerio, Consejerías, universidades, editoriales, embajadas, etc.'},
+{q:'En el ámbito regional, ¿a qué modalidad de formación pertenecen los proyectos de formación en centros?',opts:['A los grupos de trabajo','A la formación telemática','A la formación autónoma'],ans:2,exp:'Los proyectos de formación en centros pertenecen a la modalidad de formación autónoma, donde el centro diseña y gestiona su propio plan formativo.'},
+{q:'Entre las funciones del profesorado recogidas en la ley se encuentran…',opts:['Solo la información periódica a las familias sobre el aprendizaje de sus hijos','Solo la investigación y mejora de los procesos de enseñanza','Ambas: la información periódica a familias y la investigación y mejora de la enseñanza'],ans:2,exp:'La ley recoge múltiples funciones docentes entre las que se incluyen tanto la información a familias como la investigación y mejora continua de los procesos de enseñanza.'},
+{q:'Señala la respuesta correcta para definir Portfolio…',opts:['Una forma de registrar y presentar distintos aspectos de la biografía lingüística de cada individuo, incluyendo no solo reconocimientos oficiales sino también experiencias informales de contacto con otras lenguas y culturas','Una forma de recordar la falta de aspectos de la biografía lingüística, incluyendo solo reconocimientos no oficiales sin contacto con otras lenguas','Una forma de argumentar aspectos de la biografía lingüística incluyendo solo reconocimientos oficiales sin experiencias informales'],ans:0,exp:'El Portfolio es un instrumento para registrar y reflexionar sobre toda la trayectoria lingüística personal, incluyendo experiencias formales e informales.'},
+{q:'El Marco Estratégico de Educación y Formación 2020 (ET2020)…',opts:['Tiene como único objetivo la mejora del aprendizaje de idiomas','Fue ideado y promovido por la UNESCO en 2009','Pretende entre otras cosas incrementar la creatividad y la innovación de alumnos y profesores'],ans:2,exp:'El ET2020 tiene varios objetivos prioritarios: mejorar la calidad y eficacia de la educación, facilitar el acceso universal, promover la equidad e incrementar la creatividad e innovación.'},
+{q:'Modificación del lenguaje que hace el profesor en el aula para asegurar la comprensión del alumno…',opts:['Andamiaje','Teacher-talk','Estrategia discursiva'],ans:1,exp:'El teacher-talk es el lenguaje simplificado y adaptado que el profesor usa para facilitar la comprensión, diferente del andamiaje (scaffolding) que son apoyos temporales para tareas complejas.'},
+{q:'Técnicas de apoyo temporal que ayudan al alumno a realizar tareas que aún no domina solo…',opts:['Aprendizaje cooperativo','Refuerzo educativo','Andamiaje (Scaffolding)'],ans:2,exp:'El andamiaje o scaffolding son soportes temporales que el docente proporciona para que el alumno pueda realizar tareas más allá de su nivel actual de competencia.'},
+{q:'Lenguas que permiten la comunicación a nivel internacional entre hablantes de distintos idiomas…',opts:['Lenguas maternas','Idiomas de comunicación','Lenguas vernáculas'],ans:1,exp:'Los idiomas de comunicación o lenguas francas (como el inglés) permiten la comunicación entre personas que no comparten la misma lengua materna.'},
+{q:'Desempeño que el alumnado debe alcanzar al completar su educación básica obligatoria…',opts:['Perfil de salida','Competencia específica','Saberes básicos'],ans:0,exp:'El perfil de salida describe los desempeños que todo el alumnado debe haber alcanzado al finalizar la educación básica obligatoria.'},
+{q:'Recursos de la vida diaria, como menús o periódicos, usados para el aprendizaje de idiomas…',opts:['Materiales reales','Materiales adaptados','Unidades de muestra'],ans:0,exp:'Los materiales reales o auténticos son recursos producidos para usos cotidianos (no pedagógicos) que se incorporan al aula de idiomas.'},
+{q:'Plataforma digital para la colaboración entre centros escolares europeos mediante proyectos en línea…',opts:['Erasmus+','eTwinning','School Education Gateway'],ans:1,exp:'eTwinning es la plataforma específica para proyectos colaborativos en línea entre centros escolares de distintos países europeos.'},
+{q:'Estándar europeo utilizado para unificar las directrices de aprendizaje y evaluación de lenguas…',opts:['Currículo regional','MCERL','Perfil de salida'],ans:1,exp:'El MCERL es el estándar europeo que unifica los niveles, directrices y criterios de evaluación de lenguas en toda Europa.'},
+{q:'Metodología que imparte materias no lingüísticas, como historia o ciencia, en un idioma extranjero…',opts:['Inmersión total','Enseñanza tradicional','AICLE (o CLIL)'],ans:2,exp:'AICLE/CLIL es la metodología de Aprendizaje Integrado de Contenidos y Lenguaje donde asignaturas no lingüísticas se imparten en una lengua extranjera.'},
+{q:'Programa de la Unión Europea que financia la movilidad de docentes para su desarrollo profesional…',opts:['eTwinning','Erasmus+','Eurydice'],ans:1,exp:'Erasmus+ es el programa de la UE que financia la movilidad de docentes, alumnos y personal educativo para su formación y desarrollo profesional.'},
+{q:'Derecho y obligación del docente para mantener actualizadas sus competencias profesionales…',opts:['Liderazgo pedagógico','Evaluación docente','Formación permanente'],ans:2,exp:'La formación permanente es un derecho y obligación del profesorado recogido en la ley educativa, no una actividad opcional.'},
+{q:'Conocimientos, destrezas y actitudes mínimos que forman los contenidos de una asignatura…',opts:['Saberes básicos','Perfil de salida','Situaciones de aprendizaje'],ans:0,exp:'Los saberes básicos son los conocimientos, destrezas y actitudes mínimos necesarios para adquirir las competencias específicas de una materia.'},
+{q:'Desempeños que integran conocimientos, destrezas y actitudes para resolver problemas del entorno…',opts:['Competencias clave','Criterios de evaluación','Saberes básicos'],ans:0,exp:'Las competencias clave son desempeños integrados que combinan conocimientos, destrezas y actitudes para resolver problemas en situaciones reales.'}
+];
+
+/* ═══════════════════════════════════
+   BANCO 2 · DIDÁCTICA DE IDIOMAS
+═══════════════════════════════════ */
+const BANCO_2 = [
+{q:'"Las personas aprenden una lengua a través de una cadena de hábitos establecida mediante estímulos y respuestas y consolidada con refuerzos positivos o negativos". Esta idea está presente en…',opts:['El innatismo.','El conductismo.','El constructivismo.'],ans:1,exp:'El conductismo (Skinner) concibe el aprendizaje como una cadena de hábitos formados por estímulo-respuesta y refuerzo positivo o negativo.'},
+{q:'Para Abio (2011), uno de los principales obstáculos del ……………. era que los entrenamientos orales que ofrece no podían considerarse como "práctica conversacional real", en tanto que no se producía una interacción genuina.',opts:['Método Situacional.','Método Respuesta Física Total.','Método Gramática-Traducción.'],ans:0,exp:'El Método Situacional ofrecía práctica oral artificial basada en situaciones controladas, sin interacción genuina entre los participantes.'},
+{q:'La teoría …………… considera que los errores son una etapa necesaria en el aprendizaje de una lengua, a través de la cual se puede determinar qué procesos cognitivos están ocurriendo en la mente del aprendiente.',opts:['Del análisis contrastivo.','Del condicionamiento clásico.','Del análisis de errores.'],ans:2,exp:'El análisis de errores (Corder) defiende que los errores revelan los procesos cognitivos del aprendiente y son una herramienta para saber en qué etapa de adquisición se encuentra.'},
+{q:'La hipótesis ……………… defiende que el conocimiento aprendido funciona como "controlador" de las producciones basadas en el conocimiento adquirido.',opts:['Del monitor.','Del filtro afectivo.','Del input comprensible.'],ans:0,exp:'La Teoría del Monitor de Krashen establece que el conocimiento consciente (aprendido) actúa como controlador de las producciones surgidas del conocimiento adquirido.'},
+{q:'Participaba del estructuralismo (teoría sobre el lenguaje), el conductismo (teoría del aprendizaje) y, en su formulación, recogió los slogans de Moulton.',opts:['Método Comunicativo.','Método Audiolingüe.','Total Physical Response.'],ans:1,exp:'El Método Audiolingüe se basó en el estructuralismo lingüístico, el conductismo psicológico y los principios de Moulton.'},
+{q:'Sus sesiones perseguían la creación de una atmósfera de comodidad y relajación en el aula, con música de fondo y láminas sobre cultura, gramática o vocabulario.',opts:['La Respuesta Física Total.','La Suggestopedia.','La Vía Silenciosa.'],ans:1,exp:'La Suggestopedia (Lozanov) creaba un ambiente relajado con música y materiales visuales para reducir el filtro afectivo y facilitar el aprendizaje.'},
+{q:'¿Qué queremos decir con "aprendizaje significativo"?',opts:['Los alumnos deben establecer vínculos entre lo que ya saben y lo que están expuestos a aprender, rellenando huecos en sus estructuras cognitivas.','Los profesores deben ofrecer material fácilmente comprensible, centrado en vocabulario.','El proceso de aprendizaje requiere memorizar los contenidos y reproducirlos con fidelidad.'],ans:0,exp:'Según Ausubel, el aprendizaje significativo implica relacionar el nuevo conocimiento con la estructura cognitiva previa del alumno, dotando de sentido y durabilidad al aprendizaje.'},
+{q:'De acuerdo con la revisión del concepto de competencia comunicativa de Canale y Swain (1980), la competencia discursiva…',opts:['…trata los aspectos gramaticales, léxicos, fonéticos y fonológicos.','…cubre la cohesión textual, el registro y la adecuación terminológica.','…se centra en el uso de estrategias para enfrentar dificultades en la interacción.'],ans:1,exp:'La competencia discursiva (Canale, 1983) cubre la cohesión textual y la coherencia de significados en textos orales y escritos.'},
+{q:'Los drills de ………… se empleaban para familiarizar a los alumnos con alguna estructura. El docente proporcionaba una frase modelo y se aseguraba de que los alumnos la articulasen con pronunciación y entonación adecuadas.',opts:['…conversión….','…sustitución….','…repetición….'],ans:2,exp:'Los drills de repetición consistían en reproducir fielmente la frase modelo del profesor, con atención a la pronunciación y la entonación.'},
+{q:'La……………….. señala el nivel de partida para la actividad docente y aquello sobre lo que conviene avanzar, puesto que evidencia lo que los alumnos conocen y saben hacer.',opts:['Evaluación diagnóstica.','Evaluación formativa.','Evaluación sumativa.'],ans:0,exp:'La evaluación diagnóstica se realiza al inicio y permite conocer el punto de partida del alumnado para planificar la intervención docente.'},
+{q:'La evaluación formativa también se conoce como evaluación…',opts:['Inicial.','Continua.','Final.'],ans:1,exp:'La evaluación formativa se realiza de manera continua a lo largo del proceso de aprendizaje para regularlo y ajustarlo.'},
+{q:'… estableció la idea de que el aprendiente disfruta de capacidad para adaptarse a las nuevas situaciones que se presentan en la vida, por lo que es su participación activa con el entorno la que se traduce en conocimiento.',opts:['Skinner.','Chomsky.','Piaget.'],ans:2,exp:'Piaget postuló que el aprendizaje resulta de la participación activa del individuo con el entorno: mediante la asimilación y acomodación, el sujeto se adapta a las nuevas situaciones.'},
+{q:'Las teorías lingüísticas fieles a la perspectiva…………. tratan el análisis de la gramática desde un enfoque formal, pero prestan atención a la situación comunicativa como elemento decisivo.',opts:['Funcional.','Interaccionista.','Estructuralista.'],ans:0,exp:'La perspectiva funcional analiza la gramática formalmente pero considera que la situación comunicativa condiciona cómo se combinan los elementos lingüísticos para expresar significado.'},
+{q:'¿Cuál de las siguientes características NO formaba parte del Método Directo?',opts:['Se promovía relacionar las palabras con objetos, imágenes y situaciones reales.','La fonética se enseñaba de manera explícita: los alumnos debían conocer las reglas.','Los contenidos gramaticales no se presentaban directamente; los alumnos debían razonar.'],ans:1,exp:'En el Método Directo la gramática se presentaba de forma inductiva o implícita. La enseñanza fonética explícita con reglas es una característica que NO le corresponde.'},
+{q:'En el contexto de una tarea, un …………. es el modo o procedimiento para solucionar un problema, indagar sobre un tema, actuar, crear, pensar, etc.',opts:['Proceso.','Propósito.','Producto.'],ans:0,exp:'En el Enfoque por Tareas, el "proceso" es el procedimiento o modo de trabajar (cómo se hace), diferente del propósito (por qué) y el producto (qué resultado se obtiene).'},
+{q:'El paradigma "presentación-práctica-producción" (PPP) corresponde…',opts:['…al Método Audiolingüe.','…al Enfoque por Tareas.','…al Enfoque Comunicativo.'],ans:2,exp:'El paradigma PPP es la secuencia didáctica característica del Enfoque Comunicativo: se presenta la estructura, se practica de forma controlada y finalmente se produce libremente.'},
+{q:'Señala la opción que NO refleja las características del enfoque comunicativo:',opts:['Se presta atención a las cuatro destrezas comunicativas como realidades interrelacionadas.','Se fomenta la fluidez más que la precisión, siempre que la producción sea comprensible.','La lengua materna se emplea siempre que sea posible, mientras que la lengua meta solo si es estrictamente necesario.'],ans:2,exp:'En el enfoque comunicativo se prioriza el uso de la lengua meta. El uso preferente de la L1 no es una característica de este enfoque.'},
+{q:'¿Cuál de las siguientes opciones NO corresponde a una PRE-TAREA?',opts:['Los alumnos reflexionan y evalúan su desempeño en la tarea, a modo de feedback.','Presentar un modelo en vídeo que los alumnos puedan tomar como ejemplo.','Refrescar formas y vocabulario que los alumnos ya conocen.'],ans:0,exp:'La reflexión y autoevaluación del desempeño es una actividad POST-tarea, no de la fase previa.'},
+{q:'En el contexto de las "4Cs" indicadas por Coyle, la correspondiente a "cultura" puede definirse como:',opts:['Materia y objeto de estudio como punto de partida.','Consciencia de uno mismo y concepto del otro.','Procesamiento del conocimiento.'],ans:1,exp:'En el modelo AICLE/CLIL de Coyle, la "C" de cultura se refiere a la consciencia intercultural: la toma de conciencia de uno mismo y el concepto del otro.'},
+{q:'Elige la opción INCORRECTA. Una tarea adecuada para el aprendizaje de una lengua…',opts:['…no implica interacción necesariamente.','…aporta mejoras al repertorio comunicativo de los alumnos.','…supone un desafío intelectual en términos de contenido y proceso.'],ans:0,exp:'Una tarea comunicativa implica, por definición, algún tipo de interacción o comunicación real. Afirmar que no implica interacción es incorrecto.'},
+{q:'Selecciona la característica que NO se corresponde con el enfoque basado en contenidos.',opts:['Se produce un empleo significativo de la lengua meta por parte de los alumnos.','Los alumnos aprenden las formas a medida que las usan y avanzan en el aprendizaje.','La contextualización se produce a partir de las estructuras y funciones lingüísticas a aprender.'],ans:2,exp:'En el enfoque basado en contenidos la contextualización parte del contenido temático, no de las estructuras lingüísticas.'},
+{q:'Una tarea ...... cuenta con instrucciones detalladas, claridad en la estructura, precisión al indicar el producto y un alto nivel de especificidad de los objetivos.',opts:['Abierta.','Cerrada.','Neutra.'],ans:1,exp:'Las tareas cerradas tienen instrucciones detalladas, estructura clara, producto concreto y objetivos muy específicos.'},
+{q:'…es el sistema lingüístico que se crea en la mente de un estudiante de L2 conformado por sus propias reglas, con influencia tanto de la lengua madre como de la lengua objeto de estudio.',opts:['La Interlengua (IL).','El Language Acquisition Device (LAD).','La Zona de Desarrollo Próximo (ZDP).'],ans:0,exp:'La Interlengua (Selinker, 1972) es el sistema lingüístico interno que construye el aprendiente de L2, con influencia de la L1, la L2 y procesos internos propios.'},
+{q:'Son los mecanismos que el estudiante utiliza para la recepción del input lingüístico y su posterior almacenamiento en el sistema de Interlengua.',opts:['Estrategias de comunicación.','Estrategias de aprendizaje.','Tanto a) como b) son correctas.'],ans:1,exp:'Las estrategias de aprendizaje son los mecanismos internos que el aprendiente usa para procesar el input y almacenarlo en su sistema de interlengua.'},
+{q:'Son los fines para los que se habla (e.g. dar y pedir información, establecer relaciones sociales, solicitar o proporcionar consejo, etc.).',opts:['Nociones.','Funciones.','Presentación de formas lingüísticas.'],ans:1,exp:'Las funciones comunicativas son los propósitos comunicativos para los que se usa la lengua: informar, pedir, aconsejar, saludar, etc.'},
+{q:'Este tipo de evaluación comprueba si los alumnos han realizado los avances esperados y muestra el grado de dominio requerido. Tiene lugar al terminar una etapa, ciclo, curso o unidad formativa.',opts:['Sumativa.','Continua.','De proceso.'],ans:0,exp:'La evaluación sumativa tiene lugar al final de un período y valora el grado de consecución de los objetivos fijados.'},
+{q:'Son procedimientos de recogida de datos que reportan información fiable sobre el progreso de los alumnos, además de conferir un valor más riguroso y sistemático al proceso evaluador.',opts:['Técnicas de evaluación.','Instrumentos de evaluación.','Tanto A como B son correctas.'],ans:0,exp:'Las técnicas de evaluación son los procedimientos (observación, revisión de tareas, autoevaluación…) que permiten recoger datos de forma sistemática y rigurosa.'},
+{q:'Se trata de una ficha en la que anotar algún comportamiento que proporcione información relevante. Normalmente se recogen comportamientos no previstos de antemano. Las anotaciones se pueden guardar a modo de historial.',opts:['Análisis sistemático del portafolio.','Diario del profesor.','Registro anecdótico.'],ans:2,exp:'El registro anecdótico es una ficha en la que el docente anota incidentes o comportamientos significativos, generalmente no planificados, acumulando un historial del alumno.'},
+{q:'Requiere de una planificación previa que permita recoger información específica sobre los aspectos que nos interesan a la hora de evaluar. Puede ser directa o indirecta.',opts:['Observación.','Revisión de tareas.','Autoevaluación.'],ans:0,exp:'La observación como técnica de evaluación requiere planificación previa para sistematizar qué se observa y cómo. Puede ser directa (en el aula) o indirecta.'},
+{q:'Este proceso nos permite hacer a los alumnos más conscientes de su labor en el proceso educativo. Les ayuda a reflexionar sobre sus fortalezas, debilidades y la forma en que emplean el lenguaje.',opts:['Observación.','Revisión de tareas.','Autoevaluación.'],ans:2,exp:'La autoevaluación implica que el propio alumno reflexiona sobre su proceso y resultado de aprendizaje, tomando conciencia de sus puntos fuertes y áreas de mejora.'},
+{q:'De acuerdo con el paradigma …… aprendemos la lengua materna mediante la imitación del lenguaje de nuestros padres. Su consolidación se produce a través de la repetición y la recompensa.',opts:['Constructivista.','Conductista.','Cognitivista.'],ans:1,exp:'El conductismo (Skinner) explica la adquisición de L1 por imitación del lenguaje adulto, repetición y refuerzo positivo o negativo.'},
+{q:'¿Quién desarrolló la teoría de aprendizaje de L1 conocida como innatismo?',opts:['Chomsky.','Skinner.','Robert Lado.'],ans:0,exp:'Noam Chomsky propuso el innatismo lingüístico: los seres humanos nacen con un Dispositivo de Adquisición del Lenguaje (LAD) y una Gramática Universal.'},
+{q:'¿Cuál de estas contribuciones sobre el proceso de aprendizaje corresponde a Ausubel?',opts:['El aprendizaje disfruta de la capacidad para adaptarse a nuevas situaciones, siendo la participación activa con el entorno la que se traduce en conocimiento.','El aprendizaje debe ser significativo para que sea duradero. Los estudiantes deben construir conocimiento estableciendo vínculos entre lo que saben y lo que están expuestos a aprender.','La conducta de las personas no solo depende del entorno, sino también de procesos mentales internos.'],ans:1,exp:'Ausubel es el autor de la teoría del aprendizaje significativo: el aprendizaje es duradero cuando el alumno relaciona el nuevo conocimiento con su estructura cognitiva previa.'},
+{q:'Los autores más notables del paradigma constructivista son:',opts:['Chomsky y Ausubel.','Piaget y Vygotsky.','Pavlov y Skinner.'],ans:1,exp:'Piaget (constructivismo cognitivo) y Vygotsky (constructivismo sociocultural) son los representantes más destacados del paradigma constructivista.'},
+{q:'El término "…..…" se refiere al hecho de que, cuando un estudiante recibe la ayuda adecuada ("andamiaje") por parte del entorno, puede adquirir nuevo contenido y consolidarlo, de modo que al retirar el andamiaje podrá manejar ese conocimiento por sí solo.',opts:['Zona de desarrollo próximo.','Dispositivo de aprendizaje de lenguas (LAD).','Gramática universal.'],ans:0,exp:'La Zona de Desarrollo Próximo (ZDP) de Vygotsky es el espacio entre lo que el aprendiente puede hacer solo y lo que puede lograr con ayuda (andamiaje).'},
+{q:'La perspectiva ……… considera al lenguaje como un conjunto de estructuras únicas que configuran el significado.',opts:['Estructuralista.','Interaccionista.','Funcional.'],ans:0,exp:'La perspectiva estructuralista (Saussure, Bloomfield) concibe la lengua como un sistema cerrado de estructuras cuya combinación configura el significado.'},
+{q:'La teoría ……. argumenta que los errores son fruto de la interferencia que la L1 provoca en la L2. Determinar semejanzas y diferencias entre ambas lenguas era crucial para prevenir los errores.',opts:['De la interlengua.','Del análisis de errores.','Del análisis contrastivo.'],ans:2,exp:'El Análisis Contrastivo (Lado, 1957) defiende que los errores del aprendiente se deben a la interferencia de la L1 sobre la L2, y que comparar ambas lenguas permite predecir y prevenir esos errores.'},
+{q:'Según Corder, un error…',opts:['Representa una carencia en el conocimiento del alumno, pero no es sistemático.','Es sistemático y apunta a una carencia en el conocimiento del alumno.','No muestra una carencia en el conocimiento, pero ocurre de manera sistemática.'],ans:1,exp:'Para Corder, los errores son sistemáticos y reflejan un conocimiento incompleto de la L2 por parte del alumno, a diferencia de los "mistakes" (lapsus), que son no sistemáticos.'},
+{q:'¿Quién desarrolló la teoría de la interlengua?',opts:['Vygotsky.','Skinner.','Selinker.'],ans:2,exp:'Larry Selinker acuñó el término "interlengua" en 1972 para referirse al sistema lingüístico propio del aprendiente de L2.'},
+{q:'¿Cuál de los siguientes sería un error de simplificación?',opts:['Omisión de un elemento necesario de una palabra (pronunciación del plural o pasado).','Inclusión de una palabra redundante en una oración.','Aplicación de una flexión de plural a una palabra donde no corresponde.'],ans:0,exp:'La simplificación consiste en omitir elementos necesarios, como la marca de plural o de pasado, simplificando la forma lingüística requerida.'},
+{q:'De acuerdo con Selinker: "……………" se refiere a los errores resultantes de la interferencia de la lengua madre.',opts:['Transferencia de instrucción.','Transferencia de L1.','Ambas significan lo mismo.'],ans:1,exp:'Selinker distingue la transferencia de L1 (interferencia de la lengua materna) de la transferencia de instrucción (errores provocados por la forma en que se enseña).'},
+{q:'De acuerdo con la caracterización ofrecida por Santos (1993), ¿cuál de las siguientes características de la Interlengua (IL) se ha planteado de manera errónea?',opts:['El sistema lingüístico de la L1 es diferente al de la L2.','Es un sistema estructurado y conformado por una serie de procesos internos.','No es un sistema dinámico, por lo que no se va renovando.'],ans:2,exp:'La interlengua es un sistema dinámico y en constante evolución. Afirmar que no se renueva es incorrecto.'},
+{q:'El/La "………." es un proceso consciente y normalmente tiene lugar en un entorno académico.',opts:['El aprendizaje y la adquisición (ambas son correctas).','Adquisición.','Aprendizaje.'],ans:2,exp:'Krashen distingue adquisición (inconsciente, natural) de aprendizaje (consciente, formal). El aprendizaje tiene lugar normalmente en contextos académicos.'},
+{q:'Esta teoría defiende que el conocimiento aprendido permite controlar las producciones producidas por el conocimiento adquirido.',opts:['Teoría del input comprensible.','Teoría del orden natural.','Teoría del monitor.'],ans:2,exp:'La Teoría del Monitor de Krashen postula que el conocimiento consciente (aprendido) funciona como editor o controlador de las producciones basadas en el conocimiento adquirido.'},
+{q:'¿Qué teoría señala que existe una progresión preestablecida para la adquisición del lenguaje, lo que explica que ciertas reglas tienden a ser adquiridas antes que otras?',opts:['Teoría del monitor.','Teoría del input comprensible.','Teoría del orden natural.'],ans:2,exp:'La Hipótesis del Orden Natural (Krashen, Dulay y Burt) establece que los elementos de una lengua se adquieren siguiendo una secuencia universal predecible.'},
+{q:'De acuerdo con Canale y Swain (1980), la competencia ……. cubre la cohesión textual.',opts:['Estratégica.','Gramatical.','Discursiva.'],ans:2,exp:'La competencia discursiva (Canale, 1983) es la capacidad de combinar formas gramaticales y significados para producir textos cohesivos y coherentes.'},
+{q:'¿Quién acuñó el término "competencia comunicativa" en 1972?',opts:['Robert Lado.','Dell Hymes.','Noam Chomsky.'],ans:1,exp:'Dell Hymes acuñó el término "competencia comunicativa" en 1972 como respuesta a la distinción competencia/actuación de Chomsky, añadiendo la dimensión social y contextual del uso.'},
+{q:'De acuerdo con la "Teoría del output" de Swain, para una buena adquisición es necesario:',opts:['Que el input sea comprensible y que el output producido por el alumno también lo sea.','Que el input sea comprensible.','Que el alumno produzca un output comprensible.'],ans:0,exp:'La Hipótesis del Output de Swain señala que no es suficiente con recibir input comprensible; el alumno también debe producir output comprensible para avanzar en la adquisición.'},
+{q:'Esta hipótesis se refiere a la técnica conversacional que los participantes de un acto lingüístico deben poner en práctica para lograr un conjunto de intercambios verbales coherente.',opts:['Hipótesis del orden natural.','Hipótesis del filtro afectivo.','Hipótesis de la interacción.'],ans:2,exp:'La Hipótesis de la Interacción (Long) describe los mecanismos conversacionales que hacen posible una comunicación coherente.'},
+{q:'¿A qué término pertenece la siguiente definición? "Principios lingüísticos, psicológicos y sociolingüísticos que determinan un método y que subyacen en la práctica".',opts:['Enfoque.','Diseño.','Técnica.'],ans:0,exp:'Según Richards y Rodgers (1982), el "enfoque" es el nivel de los principios teóricos que fundamentan un método.'},
+{q:'Una lengua …….. porque las secuencias de sonidos o letras que empleamos no tienen significado por sí solas, sino debido a las convenciones aceptadas por una determinada comunidad de hablantes.',opts:['Es sistemática.','Posee un valor simbólico.','Tiene una función social.'],ans:1,exp:'El valor simbólico del lenguaje hace referencia a que la relación entre significante y significado es arbitraria y convencional: el significado lo otorga la comunidad de hablantes.'},
+{q:'¿Cuál de las siguientes características NO corresponde con el Método de Gramática-Traducción?',opts:['La gramática se presentaba de manera explícita (deductiva) a modo de baterías de reglas.','No permitía el empleo de la lengua materna en clase; se empleaba normalmente la lengua meta.','Los conocimientos se ejercitaban con actividades de traducción de complejidad creciente.'],ans:1,exp:'El Método de Gramática-Traducción empleaba ampliamente la lengua materna como lengua de instrucción. Afirmar que no la permitía es incorrecto.'},
+{q:'Señala la característica que SÍ se corresponde con el Método Directo.',opts:['Se empleaba la gramática de casos, como se hacía para la enseñanza de latín y griego.','Las actividades eran de carácter eminentemente escrito.','Se evitaba presentar el contenido gramatical de manera explícita: los alumnos debían deducir las reglas.'],ans:2,exp:'El Método Directo presentaba la gramática de forma inductiva: los alumnos inferían las reglas a partir de la práctica y los materiales, sin explicaciones deductivas.'},
+{q:'Este método estaba muy influido por las secuencias o "series" de François Gouin.',opts:['Método de gramática-traducción.','Método prusiano.','Método directo.'],ans:2,exp:'François Gouin desarrolló sus "series" basadas en secuencias de acciones cotidianas. Estas influyeron en el Método Directo.'},
+{q:'¿Cuál de los siguientes es un punto fuerte del Método Directo?',opts:['El aprendizaje de vocabulario resultaba más natural, al asociarlo con situaciones y acciones de la vida real.','Se seleccionaban textos provenientes del canon literario de la lengua meta.','La gramática se aprendía de forma esencialmente explícita.'],ans:0,exp:'Una de las aportaciones positivas del Método Directo fue vincular el vocabulario a situaciones, objetos y acciones reales, lo que facilitaba una adquisición más natural.'},
+{q:'Selecciona la característica que NO se corresponde con el Método Situacional.',opts:['El profesor es un modelo a seguir y estimula la producción de respuestas.','Se insiste en evitar los errores a toda costa: pronunciación perfecta y secuencias gramaticalmente correctas.','Quienes tenían éxito podían traducir textos literarios pero se veían incapaces de establecer comunicación oral.'],ans:2,exp:'La descripción de alumnos capaces de traducir textos cultos pero incapaces de hablar corresponde al Método de Gramática-Traducción, no al Situacional.'},
+{q:'¿Cuál de estos NO es un rasgo definitorio del Método Situacional?',opts:['Programa organizado estructuralmente en patrones oracionales secuenciados según el grado de dificultad.','La lengua materna se emplea para las explicaciones; la lengua meta solo para la práctica.','Énfasis en el aprendizaje de vocabulario; la gramática se trabaja primero de forma oral y luego escrita.'],ans:1,exp:'El Método Situacional promovía el uso de la lengua meta en el aula. El uso de la L1 para las explicaciones es una característica del Método de Gramática-Traducción.'},
+{q:'Este método surgió del contexto de la Segunda Guerra Mundial, como Programa de Enseñanza Especializada del Ejército.',opts:['Método audiolingüístico.','Método situacional.','Método de gramática-traducción.'],ans:0,exp:'El Método Audiolingüe surgió del ASTP (Army Specialized Training Program) durante la Segunda Guerra Mundial.'},
+{q:'¿Cuál de estos NO es uno de los slogans de Moulton?',opts:['La lengua es habla, no escritura.','Se debe enseñar acerca de una lengua, no la lengua en sí.','La lengua es un sistema de hábitos.'],ans:1,exp:'El slogan real de Moulton es lo contrario: "Teach the language, not about the language". Se debe enseñar la lengua en uso, no teoría sobre ella.'},
+{q:'Selecciona el rasgo que NO se corresponde con el Método Audiolingüe.',opts:['Las estructuras se encuentran secuenciadas y se aplican en ejercicios de repetición para automatizar su uso.','Prácticamente no se emplean explicaciones gramaticales; los contenidos se enseñan de manera inductiva.','Las destrezas comunicativas se practican de manera integrada, sin dar mayor énfasis a la oral frente a la escrita.'],ans:2,exp:'El Método Audiolingüe daba prioridad a las destrezas orales sobre las escritas. Afirmar que las practicaba de manera integrada sin prioridad es incorrecto.'},
+{q:'Una típica sesión según el método audiolingüe comienza con…',opts:['La escucha de un diálogo modelo que contextualiza las estructuras clave. Los alumnos repiten y memorizan. Las estructuras se practican primero de manera coral y luego individualmente.','Actividades de escritura libre para activar el conocimiento previo.','Una reflexión metalingüística sobre las reglas gramaticales del día.'],ans:0,exp:'La secuencia didáctica del Método Audiolingüe: diálogo modelo → repetición → drills corales e individuales.'},
+{q:'…… evitaba la interacción oral entre alumnos y profesor. El profesor permanecía en silencio mientras manipulaba regletas y cuadros de pronunciación para mostrar vocabulario y gramática secuenciados de menor a mayor dificultad.',opts:['La vía silenciosa de Gattegno.','La respuesta física total de James Asher.','La sugestopedia de Georgi Lozanov.'],ans:0,exp:'La Vía Silenciosa (Silent Way) de Caleb Gattegno se caracterizaba por el silencio del profesor, que usaba regletas de colores y cuadros fonéticos para guiar el aprendizaje.'},
+{q:'Selecciona la opción CORRECTA. En el enfoque comunicativo…',opts:['Se recomienda emplear la lengua materna siempre que sea posible y la lengua meta solo si es estrictamente necesario.','No se fomentan rutinas de memorización, sino el desarrollo de funciones comunicativas según un contexto determinado.','Los drills se emplean a menudo para fijar las estructuras gramaticales en la mente de los alumnos.'],ans:1,exp:'El enfoque comunicativo prioriza el uso de la lengua en contextos significativos para desarrollar funciones comunicativas reales, no la memorización de estructuras.'},
+{q:'El ……. de una tarea es el motivo subyacente que conduce a los alumnos a asumir su desarrollo (yendo más allá de una mera muestra de conocimientos).',opts:['Proceso.','Propósito.','Producto.'],ans:1,exp:'El "propósito" de una tarea es la motivación o razón de fondo que lleva a los alumnos a realizarla, más allá de demostrar conocimiento.'},
+{q:'Selecciona la opción que NO se corresponde con el Método Directo.',opts:['Se evitaba presentar el contenido gramatical de manera implícita: los alumnos no extraían las reglas a partir de los materiales.','Evitaba el empleo de traducciones y la lengua materna. También prestaba atención especial a las destrezas orales.','La interacción en el aula estaba marcada por un intercambio de intervenciones entre profesor y alumnado, habitualmente a modo de preguntas y respuestas.'],ans:0,exp:'El Método Directo presentaba la gramática de forma implícita/inductiva: los alumnos SÍ debían inferir las reglas. Decir que no lo hacía de manera implícita es incorrecto.'},
+{q:'Selecciona la opción que NO se corresponde con la teoría del Constructivismo.',opts:['Para que la participación activa con nuestro entorno se traduzca en conocimiento es esencial combinar la exposición repetida con la fijación de hábitos lingüísticos.','Como aprendientes, gozamos de la capacidad de adaptarnos a nuevas situaciones.','Nuestro conocimiento se construye a partir de la interacción con el entorno mediante el procesamiento cognitivo.'],ans:0,exp:'La fijación de hábitos mediante exposición repetida es un principio del conductismo, no del constructivismo.'},
+{q:'Consiste en registrar información sobre el desempeño de la clase analizando las tareas y actividades aportadas por los alumnos. Resulta esencial para detectar sus necesidades.',opts:['Revisión de tareas.','Autoevaluación.','Observación.'],ans:0,exp:'La revisión de tareas implica que el docente analiza las producciones de los alumnos para valorar su progreso y detectar necesidades de aprendizaje.'},
+{q:'Plantea la integración entre currículo y lengua meta como herramienta pedagógica para la enseñanza de asignaturas no lingüísticas. La lengua se convierte tanto en medio como en objetivo.',opts:['Enfoque Comunicativo.','Enfoque basado en Contenidos.','Enfoque basado en Tareas.'],ans:1,exp:'El Enfoque basado en Contenidos (AICLE-CLIL) integra el aprendizaje de contenido curricular y lengua meta simultáneamente, siendo la lengua tanto vehículo como objetivo.'},
+{q:'La "revolución cognitiva" se encontraba liderada por…',opts:['Skinner.','Chomsky.','Corder.'],ans:1,exp:'Noam Chomsky lideró la revolución cognitiva al criticar radicalmente el conductismo de Skinner (1959) y postular la existencia de estructuras mentales innatas.'},
+{q:'El paradigma … plantea que el aprendizaje de nuestra lengua materna se desarrolla mediante patrones de imitación, repetición y recompensa.',opts:['Conductista.','Constructivista.','Cognitivista.'],ans:0,exp:'El paradigma conductista (Skinner) explica la adquisición de L1 mediante la imitación del lenguaje adulto, la repetición de producciones y el refuerzo de las correctas.'},
+{q:'¿Cuál de los siguientes sería un error de sobregeneralización?',opts:['La omisión de un elemento necesario en una oración.','El añadido no necesario de una palabra, por obvia o esperada.','La aplicación de una regla gramatical en una situación en la que no procede.'],ans:2,exp:'La sobregeneralización consiste en aplicar una regla gramatical aprendida a casos en los que no corresponde (ej. "sabo" en lugar de "sé" en español).'},
+{q:'¿Cuál de las siguientes afirmaciones no se corresponde con el conductismo?',opts:['El aprendizaje se desarrolla a través de la consolidación de comportamientos gracias al refuerzo del entorno.','Como afirmaba Skinner, podemos aprender un idioma gracias a nuestra capacidad innata, conocida como "dispositivo de aprendizaje de lenguas".','Aprendemos nuestra primera lengua imitando el lenguaje de nuestros padres y otras personas cercanas.'],ans:1,exp:'El Dispositivo de Adquisición del Lenguaje (LAD) es un concepto innatista de Chomsky, no de Skinner.'},
+{q:'Según los procesos responsables de la configuración del sistema de Interlengua, la … es la consolidación de elementos lingüísticos que el estudiante almacena como resultado del proceso de formación recibido.',opts:['Transferencia de L1.','Sobregeneralización.','Transferencia de instrucción.'],ans:2,exp:'La transferencia de instrucción se refiere a los efectos (a veces erróneos) que la enseñanza recibida produce en el sistema de interlengua del aprendiente.'},
+{q:'En una típica sesión de clase, los alumnos deben reaccionar desarrollando la acción correspondiente para demostrar que han entendido. La asociación entre palabra y movimiento favorece su asimilación.',opts:['La Vía Silenciosa.','La Sugestopedia.','La Respuesta Física Total.'],ans:2,exp:'La Respuesta Física Total (James Asher) se basa en que los alumnos responden a órdenes del profesor con acciones físicas, asociando comprensión auditiva y movimiento.'},
+{q:'Este método partía de una óptica meramente prescriptiva. La lengua era un conjunto de reglas. Un estudiante habría conseguido su propósito si era capaz de leer, analizar y traducir textos en la lengua meta.',opts:['Método Situacional.','Método Directo.','Método de Gramática-Traducción.'],ans:2,exp:'El Método de Gramática-Traducción tenía una visión prescriptiva de la lengua: el objetivo era conocer las reglas gramaticales y traducir textos cultos, no comunicarse oralmente.'},
+{q:'Se trata de un diario de clase en el que se realizarán anotaciones sobre el desarrollo de las unidades formativas (indicando si ciertas actividades no se han seguido correctamente, problemas y cómo se resolvieron, etc.).',opts:['Registro anecdótico.','Análisis sistemático del portafolio.','Diario del profesor.'],ans:2,exp:'El diario del profesor es un registro reflexivo y personal del docente sobre el desarrollo de sus clases, útil para mejorar la práctica docente.'},
+{q:'Según S. P. Corder, los errores…',opts:['Son producto de la interferencia de la L1 en el proceso de aprendizaje de la L2.','Son producto de un lapsus o despiste por parte del alumno, no por desconocimiento.','Son producto de un conocimiento de la L2 que no se encuentra plenamente cimentado.'],ans:2,exp:'Para Corder, los errores reflejan un conocimiento incompleto o no consolidado de la L2, y son sistemáticos. Los lapsus (mistakes) son no sistemáticos.'},
+{q:'Selecciona la respuesta INCORRECTA. Entre los puntos más positivos del Método Directo, cabe destacar…',opts:['Empleo de la lengua meta en el aula, siendo esto algo que se ha mantenido en métodos posteriores.','Su claro fomento de las destrezas escritas, prácticamente olvidadas en el Método Tradicional.','El aprendizaje de vocabulario resultaba más natural al asociarlo con situaciones, objetos y acciones de la vida real.'],ans:1,exp:'El Método Directo ponía el énfasis en la lengua oral, no en las destrezas escritas.'},
+{q:'Según … para una buena adquisición no solo es necesario recibir un input comprensible, sino ser capaz de producir un output comprensible.',opts:['La Hipótesis de la Interacción de Long.','La Hipótesis del Output de Swain.','La Hipótesis del Input de Krashen.'],ans:1,exp:'Merrill Swain, con su Hipótesis del Output, argumentó que producir output comprensible es tan necesario como recibir input comprensible.'},
+{q:'Un ejemplo de … sería una tarea en parejas en la que cada persona tiene la mitad de la información necesaria. Es necesario que se comuniquen para poner los datos en común.',opts:['Vacío de información.','Comparación de información.','Realización de listas.'],ans:0,exp:'El "vacío de información" (information gap) es una actividad típica del enfoque comunicativo en la que cada participante posee información que el otro necesita.'},
+{q:'¿Cuál es el propósito de la evaluación diagnóstica?',opts:['Certificar el nivel final alcanzado por el alumno','Detectar el punto de partida del alumnado y planificar la intervención docente','Valorar si los objetivos al final de la unidad se han alcanzado','Registrar el progreso a lo largo del curso'],ans:1,exp:'La evaluación diagnóstica tiene lugar al inicio del proceso; su objetivo es conocer los conocimientos y destrezas previas del alumno para orientar la enseñanza.'},
+{q:'¿Qué caracteriza a la evaluación sumativa?',opts:['Se realiza de manera continua durante el proceso de aprendizaje','Tiene lugar al final de una etapa y certifica el nivel de dominio alcanzado','Se centra en los errores más recientes del alumno','Es realizada únicamente por el propio alumno'],ans:1,exp:'La evaluación sumativa (o final) se aplica al concluir una etapa formativa para determinar en qué medida se han logrado los objetivos establecidos.'},
+{q:'¿Qué es una rúbrica de evaluación?',opts:['Una lista de vocabulario ordenada por temas','Un instrumento que describe criterios de calidad con niveles de desempeño','Una prueba de comprensión auditiva','Un cuestionario de satisfacción del alumnado'],ans:1,exp:'La rúbrica es un instrumento de evaluación que especifica los criterios de calidad y los niveles de desempeño esperados, facilitando la evaluación objetiva y la retroalimentación.'},
+{q:'¿Cuál de las siguientes opciones describe mejor la co-evaluación?',opts:['El docente evalúa a cada alumno de forma individualizada','Sujetos o grupos se evalúan mutuamente','El alumno se evalúa a sí mismo','Una agencia externa evalúa el programa'],ans:1,exp:'La co-evaluación consiste en que pares o grupos se evalúan mutuamente, promoviendo la reflexión crítica y la responsabilidad compartida.'},
+{q:'¿Qué permite el análisis sistemático del portafolio del alumno?',opts:['Valorar únicamente la expresión escrita puntual','Apreciar con mayor detalle el progreso del alumno a lo largo de toda la asignatura','Sustituir al examen oral','Registrar solo los errores más frecuentes'],ans:1,exp:'El portafolio recoge producciones del alumno a lo largo del tiempo; su análisis sistemático permite apreciar la evolución del aprendizaje con mayor detalle.'},
+{q:'¿Para qué resulta especialmente útil el diario del profesor?',opts:['Para comunicar calificaciones al departamento','Para registrar el desarrollo de las unidades formativas y ajustar la programación','Para sustituir a la rúbrica en la evaluación oral','Para registrar únicamente las faltas de asistencia'],ans:1,exp:'El diario del profesor sirve para anotar actividades no seguidas correctamente, problemas surgidos y cómo se resolvieron. A medio-largo plazo permite ajustes de cara al curso siguiente.'},
+{q:'¿Qué es la técnica de observación en el contexto de la evaluación?',opts:['Una prueba escrita inicial','Un procedimiento de recogida de datos que requiere planificación previa; puede ser directa o indirecta','Un cuestionario de autoevaluación','Una entrevista estructurada con preguntas cerradas'],ans:1,exp:'La observación requiere planificación previa para recoger información pertinente. Puede ser directa (cómo los alumnos construyen su aprendizaje en clase) o indirecta.'},
+{q:'¿Qué función tiene la autoevaluación del alumnado en el aula de lengua extranjera?',opts:['Sustituir al examen final','Hacer al alumnado más consciente de su labor y ayudarles a reflexionar sobre el uso del lenguaje','Calificar el trabajo en grupo de forma objetiva','Reducir el trabajo de corrección del docente'],ans:1,exp:'La autoevaluación hace al alumnado consciente de su labor en el proceso educativo, apelando a su responsabilidad. Ayuda a identificar fortalezas y debilidades.'},
+{q:'¿Qué diferencia existe entre los instrumentos y las técnicas de evaluación?',opts:['Son sinónimos','Los instrumentos son las herramientas (rúbricas, listas...); las técnicas son los procedimientos de recogida de datos (observación, revisión, pruebas...)','Las técnicas son herramientas físicas; los instrumentos son procedimientos abstractos','Los instrumentos se usan solo en evaluación sumativa'],ans:1,exp:'Los instrumentos son las herramientas concretas (lista de control, escala, rúbrica...). Las técnicas son los procedimientos de recogida de datos: observación, revisión de tareas, comunicación oral y pruebas de evaluación.'},
+{q:'Según la perspectiva funcional sobre el lenguaje, dominar un idioma implica…',opts:['Conocer y aplicar correctamente las reglas gramaticales e insertar los elementos léxicos necesarios.','Ir más allá de la corrección gramatical: la situación comunicativa juega un papel fundamental en la generación de significado.','Memorizar listas de vocabulario y estructuras para poder reproducirlas.'],ans:1,exp:'La perspectiva funcional considera que dominar una lengua va más allá del conocimiento gramatical, ya que la situación comunicativa es la que determina cómo se configuran los enunciados y cómo se genera el significado.'},
+{q:'¿Cuál es la principal diferencia entre la competencia gramatical y la estratégica en el modelo de Canale y Swain?',opts:['La gramatical abarca el conocimiento del código lingüístico; la estratégica cubre los recursos para compensar dificultades comunicativas.','La gramatical trata la cohesión textual; la estratégica los aspectos fonéticos.','La gramatical se adquiere antes que la estratégica en todos los aprendientes.'],ans:0,exp:'La competencia gramatical (o lingüística) abarca gramática, vocabulario, fonética y fonología. La competencia estratégica comprende los recursos de compensación que usa el hablante para superar rupturas comunicativas.'},
+{q:'¿Qué relación existe entre la Hipótesis del Input (i+1) de Krashen y la Zona de Desarrollo Próximo de Vygotsky?',opts:['No existe ninguna relación entre ambos conceptos.','Ambos destacan que el aprendizaje óptimo se produce cuando la exigencia supera ligeramente el nivel actual del aprendiente y se proporciona el apoyo adecuado.','La ZDP se refiere al aprendizaje autónomo, mientras que i+1 requiere siempre un experto.'],ans:1,exp:'Tanto i+1 (el input debe superar levemente el nivel actual) como la ZDP (aprender con andamiaje lo que aún no se domina solo) subrayan que el avance óptimo se produce justo más allá de la competencia actual del aprendiente, con el apoyo necesario.'},
+{q:'¿Cuál de las siguientes afirmaciones sobre el enfoque por tareas es INCORRECTA?',opts:['Las tareas se organizan en tres fases: pre-tarea, tarea y post-tarea.','El énfasis se pone en la precisión gramatical desde el inicio, dejando la comunicación para fases avanzadas.','Las tareas implican un uso real de la lengua para alcanzar un objetivo comunicativo.'],ans:1,exp:'En el Enfoque por Tareas, la comunicación real es el motor desde el principio; la atención a la forma (precisión) se produce de manera integrada, no separada ni prioritaria desde el inicio.'},
+{q:'¿Cuál de los siguientes métodos se asocia con el concepto de "Enfoque Humanista" en la enseñanza de lenguas?',opts:['El Método Audiolingüe.','La Vía Silenciosa y la Suggestopedia.','El Método de Gramática-Traducción.'],ans:1,exp:'Los enfoques humanistas (Vía Silenciosa, Suggestopedia, Respuesta Física Total, Community Language Learning) ponen el énfasis en el bienestar emocional del aprendiente y en crear un entorno que favorezca el aprendizaje natural.'}
+];
+
+/* ═══════════════════════════════════
+   ENGINE
+═══════════════════════════════════ */
+const BANKS = [BANCO_0, BANCO_1, BANCO_2];
+const SIZES = [10, 20, 30, 50, 80];
+
+const state = [0,1,2].map(()=>({
+  size: null,
+  qs: [],
+  idx: 0,
+  score: 0,
+  ans: false,
+  last: [],
+  wrong: [],
+  isRetry: false
+}));
+
+function shuffle(arr){ return arr.map(v=>({v,r:Math.random()})).sort((a,b)=>a.r-b.r).map(x=>x.v); }
+
+function init(){
+  BANKS.forEach((bank,i)=>{
+    document.getElementById('bsize-'+i).textContent = bank.length;
+    const wrap = document.getElementById('sbts-'+i);
+    SIZES.forEach(n=>{
+      if(n > bank.length) return;
+      addSizeBtn(wrap, i, n, n+' preg.');
+    });
+    // "Todas" button
+    if(!SIZES.includes(bank.length)){
+      addSizeBtn(wrap, i, bank.length, 'Todas');
+    }
+  });
+}
+
+function addSizeBtn(wrap, i, n, label){
+  const btn = document.createElement('button');
+  btn.className = 'size-btn c'+i;
+  btn.innerHTML = '<div class="size-num">'+n+'</div><div class="size-label">'+(label||n+' preg.')+'</div>';
+  btn.onclick = ()=>{ selectSize(i, n, btn); };
+  wrap.appendChild(btn);
+}
+
+function selectSize(tab, n, btn){
+  state[tab].size = n;
+  document.querySelectorAll('#sbts-'+tab+' .size-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('start-'+tab).disabled = false;
+}
+
+function startQuiz(tab){
+  const s = state[tab];
+  s.qs = shuffle([...BANKS[tab]]).slice(0, s.size);
+  s.last = [...s.qs];
+  s.idx = 0; s.score = 0; s.ans = false;
+  s.wrong = []; s.isRetry = false;
+  document.getElementById('sel-'+tab).style.display = 'none';
+  document.getElementById('qa-'+tab).classList.add('active');
+  document.getElementById('qlbl-'+tab).textContent = 'Test Final · '+s.size+' preguntas';
+  document.getElementById('qres-'+tab).classList.remove('show');
+  document.getElementById('qnxt-'+tab).style.display = '';
+  renderQ(tab);
+}
+
+function renderQ(tab){
+  const s = state[tab];
+  const q = s.qs[s.idx];
+  const tot = s.qs.length;
+  document.getElementById('qprog-'+tab).textContent = 'Pregunta '+(s.idx+1)+' de '+tot;
+  document.getElementById('qfill-'+tab).style.width = ((s.idx+1)/tot*100)+'%';
+  document.getElementById('qq-'+tab).textContent = q.q;
+  document.getElementById('qfb-'+tab).classList.remove('show');
+  document.getElementById('qnxt-'+tab).disabled = true;
+  s.ans = false;
+
+  const opts = document.getElementById('qopts-'+tab);
+  opts.innerHTML = '';
+  const shuffled = q.opts.map((o,i)=>({text:o,orig:i})).sort(()=>Math.random()-.5);
+  shuffled.forEach(op=>{
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = op.text;
+    btn.dataset.orig = op.orig;
+    btn.onclick = ()=>{ selectAns(tab, btn, q); };
+    opts.appendChild(btn);
+  });
+}
+
+function selectAns(tab, btn, q){
+  const s = state[tab];
+  if(s.ans) return;
+  s.ans = true;
+  const chosen = parseInt(btn.dataset.orig);
+  document.querySelectorAll('#qopts-'+tab+' .quiz-opt').forEach(b=>{
+    b.disabled = true;
+    if(parseInt(b.dataset.orig)===q.ans) b.classList.add('correct');
+  });
+  const fb = document.getElementById('qfb-'+tab);
+  if(chosen === q.ans){
+    s.score++;
+    btn.classList.add('correct');
+    fb.innerHTML = '<strong>✓ Correcto.</strong> '+q.exp;
+  } else {
+    btn.classList.add('wrong');
+    fb.innerHTML = '<strong>✗ Incorrecto.</strong> '+q.exp;
+    s.wrong.push(q);  // track wrong answers
+  }
+  fb.classList.add('show');
+  document.getElementById('qnxt-'+tab).disabled = false;
+}
+
+function nextQ(tab){
+  const s = state[tab];
+  s.idx++;
+  if(s.idx >= s.qs.length) showResult(tab);
+  else renderQ(tab);
+}
+
+function showResult(tab){
+  const s = state[tab];
+  document.getElementById('qq-'+tab).textContent = '';
+  document.getElementById('qopts-'+tab).innerHTML = '';
+  document.getElementById('qfb-'+tab).classList.remove('show');
+  document.getElementById('qnxt-'+tab).style.display = 'none';
+  document.getElementById('qfill-'+tab).style.width = '100%';
+  document.getElementById('qprog-'+tab).textContent = '¡Test completado!';
+
+  const tot = s.qs.length;
+  const pct = Math.round(s.score/tot*100);
+  document.getElementById('qsc-'+tab).textContent = s.score+'/'+tot;
+  document.getElementById('qok-'+tab).textContent = s.score;
+  document.getElementById('qbad-'+tab).textContent = tot-s.score;
+
+  let msg = '';
+  if(pct>=90) msg='¡Excelente! Dominas los contenidos de la asignatura.';
+  else if(pct>=70) msg='Muy bien. Tienes una base sólida, pero repasa los que has fallado.';
+  else if(pct>=50) msg='Aprobado. Te recomendamos releer las secciones con más dificultades.';
+  else msg='Necesitas repasar. Vuelve a los temas con detenimiento antes de repetir.';
+  document.getElementById('qmsg-'+tab).textContent = msg;
+
+  // Show retry-wrong button if there are wrong answers
+  const retryBtn = document.getElementById('retry-btn-'+tab);
+  const retryBanner = document.getElementById('retry-banner-'+tab);
+  if(s.wrong.length > 0){
+    retryBtn.style.display = '';
+    retryBanner.style.display = '';
+    document.getElementById('retry-count-'+tab).textContent = s.wrong.length;
+  } else {
+    retryBtn.style.display = 'none';
+    retryBanner.style.display = 'none';
+  }
+
+  document.getElementById('qres-'+tab).classList.add('show');
+}
+
+function retryWrong(tab){
+  const s = state[tab];
+  if(!s.wrong.length) return;
+  // Shuffle the wrong questions for retry
+  s.qs = shuffle([...s.wrong]);
+  s.last = [...s.qs];
+  s.idx = 0; s.score = 0; s.ans = false;
+  s.wrong = []; s.isRetry = true;
+  document.getElementById('qres-'+tab).classList.remove('show');
+  document.getElementById('qnxt-'+tab).style.display = '';
+  document.getElementById('qnxt-'+tab).disabled = true;
+  document.getElementById('qlbl-'+tab).textContent = 'Repaso de falladas · '+s.qs.length+' preg.';
+  renderQ(tab);
+}
+
+function restartQuiz(tab){
+  const s = state[tab];
+  s.qs = shuffle([...s.last]);
+  s.idx = 0; s.score = 0; s.ans = false; s.wrong = [];
+  document.getElementById('qres-'+tab).classList.remove('show');
+  document.getElementById('qnxt-'+tab).style.display = '';
+  document.getElementById('qnxt-'+tab).disabled = true;
+  renderQ(tab);
+}
+
+function newQuiz(tab){
+  document.getElementById('qres-'+tab).classList.remove('show');
+  document.getElementById('qnxt-'+tab).style.display = '';
+  document.getElementById('qa-'+tab).classList.remove('active');
+  document.getElementById('sel-'+tab).style.display = '';
+  document.querySelectorAll('#sbts-'+tab+' .size-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('start-'+tab).disabled = true;
+  state[tab].size = null;
+}
+
+function switchTab(idx){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tab-panel').forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+
+init();
+</script>
+</body>
+</html>
